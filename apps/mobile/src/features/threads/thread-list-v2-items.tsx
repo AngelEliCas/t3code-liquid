@@ -60,6 +60,7 @@ import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSw
 import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
+import { GlassSurface } from "../../components/ui/GlassSurface";
 import { Menu } from "../../components/ui/Menu";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
@@ -574,7 +575,13 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
             ? gt`${{ project: scope.title }}, working`
             : scope.title;
   return (
-    <View className={cn("mt-2 flex-row items-center", sidebarPane ? "pl-3 pr-1" : "pl-5 pr-3")}>
+    <GlassSurface
+      glassEffectStyle="regular"
+      className={cn(
+        "mt-2.5 flex-row items-center rounded-2xl",
+        sidebarPane ? "mx-1 pl-3 pr-1" : "mx-3 pl-4 pr-2",
+      )}
+    >
       <Pressable
         accessibilityLabel={folderLabel}
         accessibilityRole="button"
@@ -638,7 +645,7 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
           style={{ transform: [{ rotate: props.collapsed ? "-90deg" : "0deg" }] }}
         />
       </Pressable>
-    </View>
+    </GlassSurface>
   );
 });
 
@@ -2410,10 +2417,10 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         }}
         style={cardStyle}
       >
-        {grouped ? (
+        {grouped || inFolder ? (
           <ThreadGroupRail
             end={props.groupEnd === true}
-            active={props.groupActive === true}
+            active={props.groupActive === true || inFolder}
             sidebarPane={sidebarPane}
           />
         ) : null}

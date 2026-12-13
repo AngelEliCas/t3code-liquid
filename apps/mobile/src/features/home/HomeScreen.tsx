@@ -124,6 +124,7 @@ import {
   useWorkspaceTabControls,
   useWorkspaceTabsSelector,
 } from "../layout/workspace/WorkspaceTabsContext";
+import { SidebarProviderUsage } from "../usage/SidebarProviderUsage";
 import { ThreadListFilters } from "./ThreadListFilters";
 import { deriveHomeEmptyState } from "./home-empty-state";
 import type { OpenThread } from "./HostPressurePill";
@@ -493,7 +494,7 @@ export function HomeScreen(props: HomeScreenProps) {
     toggleShowAll: toggleProjectFolderShowAll,
     resolveNewThreadProject,
   } = useThreadListProjectFolders({
-    enabled: boringSidebarEnabled,
+    enabled: true,
     projectScopes,
     threads: props.threads,
     filterScope: v2ScopedProjectGroup,
@@ -1121,6 +1122,7 @@ export function HomeScreen(props: HomeScreenProps) {
             </GestureDetector>
           </SwipeableScrollGateProvider>
         </View>
+        <SidebarProviderUsage sidebarPane={sidebarSurface} />
       </ScreenContent>
       {bottomNotice}
     </View>

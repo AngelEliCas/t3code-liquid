@@ -73,27 +73,24 @@ const RELEASE_ASSETS = {
 
 const VARIANT_CONFIG = {
   development: {
-    appName: "T3 Code Dev",
-    scheme: "t3code-dev",
-    iosBundleIdentifier: "com.t3tools.t3code.dev",
-    androidPackage: "com.t3tools.t3code.dev",
-    relyingParty: "clerk.t3.codes",
+    appName: "Grace Code Dev",
+    scheme: "gracecode-dev",
+    iosBundleIdentifier: "com.angelelizalde.finanzas.dev",
+    androidPackage: "com.angelelizalde.finanzas.dev",
     assets: DEVELOPMENT_ASSETS,
   },
   preview: {
-    appName: "T3 Code Preview",
-    scheme: "t3code-preview",
-    iosBundleIdentifier: "com.t3tools.t3code.preview",
-    androidPackage: "com.t3tools.t3code.preview",
-    relyingParty: "clerk.t3.codes",
+    appName: "Grace Code Preview",
+    scheme: "gracecode-preview",
+    iosBundleIdentifier: "com.angelelizalde.finanzas.preview",
+    androidPackage: "com.angelelizalde.finanzas.preview",
     assets: PREVIEW_ASSETS,
   },
   production: {
-    appName: "T3 Code",
-    scheme: "t3code",
-    iosBundleIdentifier: "com.t3tools.t3code",
-    androidPackage: "com.t3tools.t3code",
-    relyingParty: "clerk.t3.codes",
+    appName: "Grace Code",
+    scheme: "gracecode",
+    iosBundleIdentifier: "com.angelelizalde.finanzas",
+    androidPackage: "com.angelelizalde.finanzas",
     assets: RELEASE_ASSETS,
   },
 } as const;
@@ -112,11 +109,22 @@ function resolveAppVariant(value: string | undefined): AppVariant {
 }
 
 const variant = VARIANT_CONFIG[APP_VARIANT];
-// Copied thread links open the app. app.t3.codes/.well-known lists every variant's identifiers.
-const HOSTED_APP_HOST = "app.t3.codes";
+const HOSTED_APP_HOST = "chat.angel-elizalde.cloud";
 const iosBundleIdentifier = isIosPersonalTeamBuild
   ? personalTeamBundleIdentifier!
   : variant.iosBundleIdentifier;
+const configuredEasProjectId =
+  process.env.EAS_PROJECT_ID?.trim() || "428741b5-27e3-491f-9107-2e336e40318c";
+const configuredUpdatesUrl =
+  process.env.T3CODE_MOBILE_UPDATES_URL?.trim() ||
+  (configuredEasProjectId ? `https://u.expo.dev/${configuredEasProjectId}` : undefined);
+
+const googleSansFonts = {
+  regular: "./assets/fonts/GoogleSans-Regular.ttf",
+  medium: "./assets/fonts/GoogleSans-Medium.ttf",
+  semibold: "./assets/fonts/GoogleSans-SemiBold.ttf",
+  bold: "./assets/fonts/GoogleSans-Bold.ttf",
+} as const;
 
 const dmSansFonts = {
   regular: "@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf",
@@ -235,7 +243,7 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
 
 const config: ExpoConfig = {
   name: variant.appName,
-  slug: "t3-code",
+  slug: "grace-code",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.5.0",
@@ -246,26 +254,29 @@ const config: ExpoConfig = {
   orientation: "portrait",
   icon: variant.assets.appIcon,
   userInterfaceStyle: "automatic",
-  updates: {
-    enabled: repoEnv.T3CODE_MOBILE_UPDATES_ENABLED !== "0",
-    url: "https://u.expo.dev/d763fcb8-d37c-41ea-a773-b54a0ab4a454",
-    checkAutomatically: "ON_LOAD",
-    fallbackToCacheTimeout: 0,
-  },
+  ...(configuredUpdatesUrl
+    ? {
+        updates: {
+          enabled: repoEnv.T3CODE_MOBILE_UPDATES_ENABLED !== "0",
+          url: configuredUpdatesUrl,
+          checkAutomatically: "ON_LOAD",
+          fallbackToCacheTimeout: 0,
+        },
+      }
+    : {
+        updates: {
+          enabled: false,
+        },
+      }),
   ios: {
     icon: variant.assets.iosIcon,
     supportsTablet: true,
     requireFullScreen: process.env.T3_SHOWCASE_CAPTURE_BUILD === "1",
     bundleIdentifier: iosBundleIdentifier,
-    // Avoid Personal Team fallback: it cannot sign App Groups, Apple sign-in or push entitlements.
-    appleTeamId: "ARK85ZXQ4Z",
-    associatedDomains: [
-      `applinks:${variant.relyingParty}`,
-      `webcredentials:${variant.relyingParty}`,
-      `applinks:${HOSTED_APP_HOST}`,
-    ],
+    appleTeamId: "PCFTD86URW",
+    associatedDomains: [`applinks:${HOSTED_APP_HOST}`],
     entitlements: {
-      "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
+      "keychain-access-groups": [`$(AppIdentifierPrefix)${iosBundleIdentifier}`],
     },
     infoPlist: {
       UISupportedInterfaceOrientations: [
@@ -277,11 +288,11 @@ const config: ExpoConfig = {
         NSAllowsArbitraryLoads: true,
       },
       NSLocalNetworkUsageDescription:
-        "Allow T3 Code to connect to T3 Code servers on your local network or tailnet.",
+        "Allow Grace Code to connect to your servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
       NSPhotoLibraryAddUsageDescription:
-        "Allow T3 Code to save images and videos to your photo library.",
+        "Allow Grace Code to save images and videos to your photo library.",
       // System picture in picture needs background audio to start and survive outside the app.
       UIBackgroundModes: ["audio"],
       ITSAppUsesNonExemptEncryption: false,
@@ -335,6 +346,10 @@ const config: ExpoConfig = {
       {
         ios: {
           fonts: [
+            googleSansFonts.regular,
+            googleSansFonts.medium,
+            googleSansFonts.semibold,
+            googleSansFonts.bold,
             dmSansFonts.regular,
             dmSansFonts.medium,
             dmSansFonts.bold,
@@ -344,6 +359,28 @@ const config: ExpoConfig = {
         },
         android: {
           fonts: [
+            {
+              fontFamily: "GoogleSans-Regular",
+              fontDefinitions: [{ path: googleSansFonts.regular, weight: 400 }],
+            },
+            {
+              fontFamily: "GoogleSans-Medium",
+              fontDefinitions: [{ path: googleSansFonts.medium, weight: 500 }],
+            },
+            {
+              fontFamily: "GoogleSans-SemiBold",
+              fontDefinitions: [
+                { path: googleSansFonts.semibold, weight: 400 },
+                { path: googleSansFonts.semibold, weight: 600 },
+              ],
+            },
+            {
+              fontFamily: "GoogleSans-Bold",
+              fontDefinitions: [
+                { path: googleSansFonts.bold, weight: 400 },
+                { path: googleSansFonts.bold, weight: 700 },
+              ],
+            },
             {
               fontFamily: "DMSans-Regular",
               fontDefinitions: [{ path: dmSansFonts.regular, weight: 400 }],
@@ -406,7 +443,7 @@ const config: ExpoConfig = {
     [
       "expo-audio",
       {
-        microphonePermission: "Allow T3 Code to use your microphone for voice input.",
+        microphonePermission: "Allow Grace Code to use your microphone for voice input.",
         recordAudioAndroid: true,
         enableBackgroundPlayback: true,
         enableBackgroundRecording: false,
@@ -416,7 +453,7 @@ const config: ExpoConfig = {
       "expo-camera",
       {
         cameraPermission:
-          "Allow T3 Code to use your camera to scan pairing QR codes and take photos to attach.",
+          "Allow Grace Code to use your camera to scan pairing QR codes and take photos to attach.",
         microphonePermission: false,
         barcodeScannerEnabled: true,
         recordAudioAndroid: false,
@@ -427,7 +464,7 @@ const config: ExpoConfig = {
       {
         photosPermission: false,
         // `false` makes this plugin add RECORD_AUDIO to blockedPermissions, breaking Android dictation.
-        microphonePermission: "Allow T3 Code to use your microphone for voice input.",
+        microphonePermission: "Allow Grace Code to use your microphone for voice input.",
       },
     ],
     [
@@ -498,11 +535,10 @@ const config: ExpoConfig = {
       tracesToken: repoEnv.EXPO_PUBLIC_OTLP_TRACES_TOKEN ?? null,
     },
     eas: {
-      projectId: "d763fcb8-d37c-41ea-a773-b54a0ab4a454",
+      ...(configuredEasProjectId ? { projectId: configuredEasProjectId } : {}),
       observe: { endpointUrl: observeEndpointUrl },
     },
   },
-  owner: "pingdotgg",
   experiments: {
     // Metro only runs babel-plugin-react-compiler when this is set; see src/reactCompilerCoverage.test.ts.
     reactCompiler: true,

@@ -894,25 +894,58 @@ export function buildThreadListV2Items(input: {
       });
     }
   };
-  push("pinned", orderedPinned, { variant: "card", snoozed: false, pinned: true });
-  const builtFolders =
-    projectFolders === null
-      ? null
-      : buildProjectFolderSections({
-          projectFolders,
-          activeThreads: orderedActive,
-          startIndex: items.length,
-          selectedThreadKey,
-        });
-  if (builtFolders) {
-    push("active", builtFolders.visibleThreads, {
-      variant: "folder",
-      snoozed: false,
-      pinned: false,
+  if (projectFolders !== null) {
+    const allFolderThreads = [
+      ...orderedPinned,
+      ...sortSettledThreadsReusingLast([
+        ...orderedActive,
+        ...partition.workingThreads,
+        ...partition.snoozedThreads,
+        ...partition.settledThreads,
+      ]),
+    ];
+    const builtFolders = buildProjectFolderSections({
+      projectFolders,
+      activeThreads: allFolderThreads,
+      startIndex: 0,
+      selectedThreadKey,
     });
-  } else {
-    push("active", orderedActive, { variant: "card", snoozed: false, pinned: false });
+    const folderEndIndices = new Set<number>();
+    for (const folder of builtFolders.folders) {
+      if (folder.rowCount > 0 && folder.hiddenCount === 0 && !folder.canShowLess) {
+        folderEndIndices.add(folder.startIndex + folder.rowCount - 1);
+      }
+    }
+    for (let index = 0; index < builtFolders.visibleThreads.length; index += 1) {
+      const thread = builtFolders.visibleThreads[index]!;
+      items.push({
+        thread,
+        variant: "folder",
+        snoozed: false,
+        pinned: thread.pinnedAt != null,
+        wokeAt: resolveThreadListV2WokeAt(thread, { now }),
+        ...(folderEndIndices.has(index) ? { groupEnd: true } : {}),
+        isLast: index === builtFolders.visibleThreads.length - 1,
+      });
+    }
+    return {
+      items,
+      projectFolders: builtFolders.folders,
+      hiddenSettledCount: 0,
+      listedSettledThreads: shelves.listedSettledThreads,
+      workingCount: 0,
+      workingShelfHeaderIndex: null,
+      snoozedCount: 0,
+      snoozedShelfHeaderIndex: null,
+      settledCount: 0,
+      settledShelfHeaderIndex: null,
+      nextSnoozeWakeAt: partition.nextSnoozeWakeAt,
+      contentOnlyThreadKeys: new Set<string>(),
+      groupHeadings: [],
+    };
   }
+  push("pinned", orderedPinned, { variant: "card", snoozed: false, pinned: true });
+  push("active", orderedActive, { variant: "card", snoozed: false, pinned: false });
   const workingShelfHeaderIndex = shelves.workingCount > 0 ? items.length : null;
   push(
     "working",
@@ -940,7 +973,7 @@ export function buildThreadListV2Items(input: {
   }
   return {
     items,
-    projectFolders: builtFolders?.folders ?? null,
+    projectFolders: null,
     hiddenSettledCount: shelves.hiddenSettledCount,
     listedSettledThreads: shelves.listedSettledThreads,
     workingCount: shelves.workingCount,
