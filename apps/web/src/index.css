@@ -124,9 +124,19 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
      previewMiniPlayerLayout.ts), then dialogs and popovers (50 and up), including the
      thread details card when it opens as a popover and the composer suggestion menu. */
   --z-sheet: 46;
-  --glass-blur: 12px;
-  --glass-opacity: 80%;
-  --glass-saturation: 1.14;
+  --glass-blur: 26px;
+  --glass-opacity: 62%;
+  --glass-saturation: 1.8;
+  --liquid-glass-border: rgb(255 255 255 / 68%);
+  --liquid-glass-edge: rgb(15 23 42 / 10%);
+  --liquid-glass-specular:
+    inset 0 1px 0 rgb(255 255 255 / 85%), inset 1px 0 0 rgb(255 255 255 / 45%),
+    inset 0 -1px 0 rgb(15 23 42 / 5%);
+  --liquid-glass-shadow: 0 18px 42px -18px rgb(15 23 42 / 18%), 0 2px 8px -2px rgb(15 23 42 / 8%);
+  --liquid-canvas-backdrop:
+    radial-gradient(64% 56% at 8% 6%, rgb(96 165 250 / 26%) 0%, transparent 62%),
+    radial-gradient(58% 54% at 92% 10%, rgb(167 139 250 / 22%) 0%, transparent 60%),
+    radial-gradient(54% 50% at 46% 96%, rgb(56 189 248 / 16%) 0%, transparent 64%);
   --desktop-window-right-resize-inset: 0px;
   --workspace-topbar-height: 52px;
   --workspace-controls-top: 0px;
@@ -161,8 +171,19 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
     /* Keeps the idle thumb above 3:1 (WCAG 1.4.11) on #000; 35% renders as gray 89, just under. */
     --app-scrollbar-thumb: rgb(255 255 255 / 36%);
     --app-scrollbar-thumb-hover: rgb(255 255 255 / 45%);
-    --glass-blur: 16px;
-    --glass-saturation: 1.08;
+    --glass-blur: 30px;
+    --glass-opacity: 54%;
+    --glass-saturation: 1.85;
+    --liquid-glass-border: rgb(255 255 255 / 17%);
+    --liquid-glass-edge: rgb(255 255 255 / 12%);
+    --liquid-glass-specular:
+      inset 0 1px 0 rgb(255 255 255 / 22%), inset 1px 0 0 rgb(255 255 255 / 8%),
+      inset 0 -1px 0 rgb(0 0 0 / 28%);
+    --liquid-glass-shadow: 0 24px 56px -20px rgb(0 0 0 / 78%), 0 4px 14px -4px rgb(0 0 0 / 45%);
+    --liquid-canvas-backdrop:
+      radial-gradient(60% 52% at 8% 4%, rgb(56 189 248 / 18%) 0%, transparent 60%),
+      radial-gradient(56% 50% at 90% 8%, rgb(139 92 246 / 18%) 0%, transparent 58%),
+      radial-gradient(52% 48% at 48% 98%, rgb(14 165 233 / 13%) 0%, transparent 62%);
   }
 }
 
@@ -184,7 +205,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
    default stacks are mirrored in `appearanceFonts.ts`. */
 @theme {
   --font-sans:
-    -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif;
+    "Google Sans", -apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui,
+    sans-serif;
   --font-mono:
     ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
 }
@@ -405,9 +427,217 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   background: color-mix(in srgb, var(--background) var(--glass-opacity), transparent);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  box-shadow: var(--liquid-glass-specular);
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     background: var(--background) !important;
+  }
+}
+
+@utility liquid-glass-sidebar {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-white) 24%, transparent) 0%,
+      color-mix(in srgb, var(--color-white) 6%, transparent) 26%,
+      transparent 58%
+    ),
+    color-mix(in srgb, var(--sidebar) var(--glass-opacity), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow: var(--liquid-glass-specular), var(--liquid-glass-shadow);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--color-white) 10%, transparent) 0%,
+        color-mix(in srgb, var(--color-white) 2%, transparent) 28%,
+        transparent 60%
+      ),
+      color-mix(in srgb, var(--sidebar) var(--glass-opacity), transparent);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--sidebar) !important;
+  }
+}
+
+@utility liquid-glass-card {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-white) 26%, transparent) 0%,
+      transparent 52%
+    ),
+    color-mix(in srgb, var(--background) 48%, transparent);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.85)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.85)) saturate(var(--glass-saturation));
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow:
+    var(--liquid-glass-specular),
+    0 10px 28px -16px rgb(0 0 0 / 32%);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--color-white) 10%, transparent) 0%,
+        transparent 54%
+      ),
+      color-mix(in srgb, var(--background) 38%, transparent);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--card) !important;
+  }
+}
+
+@utility liquid-glass-pill {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-white) 30%, transparent) 0%,
+      transparent 100%
+    ),
+    color-mix(in srgb, var(--background) 46%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(var(--glass-saturation));
+  backdrop-filter: blur(18px) saturate(var(--glass-saturation));
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 72%),
+    0 4px 14px -8px rgb(15 23 42 / 22%);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-white) 11%, transparent) 0%,
+        transparent 100%
+      ),
+      color-mix(in srgb, var(--color-white) 6%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 18%),
+      0 6px 18px -10px rgb(0 0 0 / 60%);
+  }
+}
+
+@utility liquid-glass-dock {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-white) 32%, transparent) 0%,
+      color-mix(in srgb, var(--color-white) 8%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--background) 52%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(var(--glass-saturation));
+  backdrop-filter: blur(22px) saturate(var(--glass-saturation));
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 80%),
+    inset 0 -1px 0 rgb(15 23 42 / 6%),
+    0 10px 26px -14px rgb(15 23 42 / 26%);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-white) 12%, transparent) 0%,
+        color-mix(in srgb, var(--color-white) 3%, transparent) 100%
+      ),
+      color-mix(in srgb, var(--background) 42%, transparent);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 20%),
+      inset 0 -1px 0 rgb(0 0 0 / 30%),
+      0 12px 28px -14px rgb(0 0 0 / 72%);
+  }
+}
+
+@utility liquid-glass-folder {
+  background: color-mix(in srgb, var(--color-white) 24%, transparent);
+  border: 1px solid color-mix(in srgb, var(--liquid-glass-border) 70%, transparent);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
+
+  @variant dark {
+    background: color-mix(in srgb, var(--color-white) 5%, transparent);
+    border: 1px solid rgb(255 255 255 / 9%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 11%);
+  }
+}
+
+@utility liquid-glass-row-active {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-white) 42%, transparent) 0%,
+      color-mix(in srgb, var(--color-white) 18%, transparent) 100%
+    ),
+    color-mix(in srgb, var(--sidebar-row-active) 76%, transparent);
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 80%),
+    0 4px 12px -8px rgb(15 23 42 / 22%);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--color-white) 14%, transparent) 0%,
+        color-mix(in srgb, var(--color-white) 5%, transparent) 100%
+      ),
+      color-mix(in srgb, var(--sidebar-row-active) 68%, transparent);
+    border: 1px solid rgb(255 255 255 / 16%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 20%),
+      0 6px 16px -10px rgb(0 0 0 / 60%);
+  }
+}
+
+@utility liquid-glass-composer {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-white) 32%, transparent) 0%,
+      color-mix(in srgb, var(--color-white) 8%, transparent) 34%,
+      transparent 66%
+    ),
+    color-mix(in srgb, var(--background) 56%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow:
+    var(--liquid-glass-specular),
+    0 18px 44px -18px rgb(15 23 42 / 24%),
+    0 4px 12px -4px rgb(15 23 42 / 10%);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--color-white) 12%, transparent) 0%,
+        color-mix(in srgb, var(--color-white) 3%, transparent) 34%,
+        transparent 68%
+      ),
+      color-mix(in srgb, var(--surface-raised, var(--background)) 48%, transparent);
+    box-shadow:
+      var(--liquid-glass-specular),
+      0 22px 52px -18px rgb(0 0 0 / 74%),
+      0 4px 14px -4px rgb(0 0 0 / 48%);
+  }
+
+  @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    background: var(--card) !important;
+  }
+}
+
+@utility liquid-glass-canvas {
+  background: color-mix(in srgb, var(--background) 82%, transparent);
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.5)) saturate(1.15);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.5)) saturate(1.15);
+
+  @variant dark {
+    background: color-mix(in srgb, var(--background) 78%, transparent);
   }
 }
 
@@ -540,19 +770,36 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   @supports (color: oklch(from white l c h / 1)) {
     --dropdown-glass-surface: oklch(from var(--popover) l c h / 1);
   }
-  background: color-mix(
-    in srgb,
-    var(--dropdown-glass-surface) 18%,
-    color-mix(in srgb, var(--dropdown-glass-surface) var(--glass-opacity), transparent)
-  );
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid
-    color-mix(
-      in srgb,
-      color-mix(in srgb, var(--contrast-foreground) 10%, transparent),
-      var(--foreground) var(--appearance-contrast-border-boost)
-    );
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--color-white) 28%, transparent) 0%,
+      color-mix(in srgb, var(--color-white) 6%, transparent) 38%,
+      transparent 72%
+    ),
+    color-mix(in srgb, var(--dropdown-glass-surface) var(--glass-opacity), transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  border: 1px solid var(--liquid-glass-border);
+  box-shadow:
+    var(--liquid-glass-specular),
+    0 20px 48px -18px rgb(15 23 42 / 28%),
+    0 4px 12px -4px rgb(15 23 42 / 12%);
+
+  @variant dark {
+    background:
+      linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--color-white) 12%, transparent) 0%,
+        color-mix(in srgb, var(--color-white) 3%, transparent) 38%,
+        transparent 74%
+      ),
+      color-mix(in srgb, var(--dropdown-glass-surface) var(--glass-opacity), transparent);
+    box-shadow:
+      var(--liquid-glass-specular),
+      0 24px 56px -18px rgb(0 0 0 / 78%),
+      0 4px 14px -4px rgb(0 0 0 / 48%);
+  }
 
   @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
     background: var(--dropdown-glass-surface) !important;
@@ -830,6 +1077,8 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
   html,
   body {
     background-color: var(--app-chrome-background);
+    background-image: var(--liquid-canvas-backdrop);
+    background-attachment: fixed;
   }
   body {
     @apply text-foreground relative;
@@ -837,6 +1086,56 @@ html[data-mobile-composer-route-transition="true"]::view-transition-old(t3-mobil
 }
 
 @layer components {
+  /* Tree connector lines inside expanded project cards linking chats to their project header. */
+  .sidebar-project-tree {
+    --sidebar-tree-line: color-mix(in srgb, var(--foreground) 34%, transparent);
+
+    @variant dark {
+      --sidebar-tree-line: rgb(255 255 255 / 34%);
+    }
+  }
+
+  .sidebar-project-tree > li {
+    position: relative;
+    padding-left: 1.5rem;
+    content-visibility: visible !important;
+    contain: none !important;
+    overflow: visible;
+  }
+
+  .sidebar-project-tree > li::before {
+    content: "";
+    position: absolute;
+    left: 0.6875rem;
+    top: -0.1875rem;
+    bottom: -0.1875rem;
+    width: 1.5px;
+    background-color: var(--sidebar-tree-line);
+    pointer-events: none;
+  }
+
+  .sidebar-project-tree > li:first-child::before {
+    top: -0.375rem;
+  }
+
+  .sidebar-project-tree > li:last-child::before {
+    bottom: auto;
+    height: calc(50% + 0.125rem);
+  }
+
+  .sidebar-project-tree > li::after {
+    content: "";
+    position: absolute;
+    left: 0.6875rem;
+    top: 0;
+    width: 0.6875rem;
+    height: 50%;
+    border-left: 1.5px solid var(--sidebar-tree-line);
+    border-bottom: 1.5px solid var(--sidebar-tree-line);
+    border-bottom-left-radius: 0.5rem;
+    pointer-events: none;
+  }
+
   /* AnimatedHeight owns resizing for its contents. Nested collapsibles must
      expose their final layout immediately, otherwise each animation frame
      restarts the parent's transition and the dialog trails behind its content. */

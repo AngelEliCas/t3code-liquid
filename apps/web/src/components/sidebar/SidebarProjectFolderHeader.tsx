@@ -73,10 +73,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
     : null;
   const hasCount = collapsed && hiddenThreads.length > 0;
   return (
-    <li
-      data-testid="sidebar-project-folder"
-      className="group/project-folder relative mt-2 list-none first:mt-0"
-    >
+    <div data-testid="sidebar-project-folder" className="group/project-folder relative">
       <button
         type="button"
         data-sidebar-row={rowId}
@@ -91,15 +88,17 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
             contextMenuSourceOf(event),
           );
         }}
-        className="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-(--sidebar-row-content-inset) text-left outline-none hover:bg-sidebar-row-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70"
+        className="flex h-8.5 w-full cursor-pointer items-center gap-2.5 rounded-xl px-2 text-left outline-none transition-colors hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-thread-move-over:bg-sidebar-row-hover data-thread-move-over:ring-1 data-thread-move-over:ring-inset data-thread-move-over:ring-primary/70 dark:hover:bg-white/8"
       >
-        <ProjectFavicon
-          project={group}
-          fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
-          className="size-4 shrink-0"
-        />
+        <span className="inline-flex size-5.5 shrink-0 items-center justify-center rounded-lg bg-foreground/5 dark:bg-white/8">
+          <ProjectFavicon
+            project={group}
+            fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
+            className="size-4 shrink-0"
+          />
+        </span>
         <span
-          className="min-w-0 flex-1 truncate text-sm font-medium text-sidebar-foreground/90"
+          className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight text-sidebar-foreground"
           dir={textDirection(group.displayName)}
         >
           {group.displayName}
@@ -118,7 +117,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           )}
         >
           {hasCount ? (
-            <span className="text-xs tabular-nums text-sidebar-muted-foreground group-hover/project-folder:invisible group-has-[[data-sidebar-action-for]:focus]/project-folder:invisible pointer-coarse:invisible">
+            <span className="rounded-full bg-foreground/8 px-1.5 py-0.5 text-2xs font-medium tabular-nums text-sidebar-muted-foreground group-hover/project-folder:invisible group-has-[[data-sidebar-action-for]:focus]/project-folder:invisible pointer-coarse:invisible dark:bg-white/10">
               {hiddenThreads.length}
             </span>
           ) : null}
@@ -154,6 +153,6 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
           <PlusIcon aria-hidden />
         </SharedTooltipTrigger>
       </span>
-    </li>
+    </div>
   );
 });
