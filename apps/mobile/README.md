@@ -140,7 +140,16 @@ node ../../scripts/mobile-native-static-check.ts
 
 The native lint task runs SwiftLint for Swift plus ktlint and detekt for Kotlin. Missing native tools are reported as warnings and skipped locally. CI installs the default toolset from `apps/mobile/Brewfile` before running the native checks.
 
+## Xcode Cloud
+
+This fork commits `apps/mobile/ios` so Xcode Cloud can archive Grace Code
+without EAS. See [ios/README.md](ios/README.md) for the workflow values, App IDs
+and scripts. Regenerate the project with `vp run ios:prebuild` and commit the
+result after changing native configuration.
+
 ## EAS Builds
+
+Because `ios` is committed, EAS treats iOS as a bare project and ignores `ios.bundleIdentifier` from `app.config.ts`; regenerate with `vp run ios:prebuild` and commit before building. Android still uses Expo Prebuild on the build worker.
 
 Preview and production variants use Expo fingerprinting so OTA updates only reach binaries with matching native dependencies, config plugins, and patches. CI uses the `preview:dev` profile to reuse a compatible native build when possible.
 
