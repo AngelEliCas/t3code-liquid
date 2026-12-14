@@ -1524,6 +1524,10 @@ function ThreadRouteContent(
               cwd={requiresWorktreePath ? selectedThreadWorktreePath : selectedThreadCwd}
               inspectorMode={inspectorMode}
               onOpenFilesInspector={handleOpenFilesInspector}
+              onOpenGitInspector={handleOpenGitInspector}
+              onOpenAgentsInspector={
+                props.inspectorPresentation ? undefined : handleOpenAgentsInspector
+              }
               onReturnToThread={props.onReturnToThread}
             />
           )
