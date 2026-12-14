@@ -35,12 +35,14 @@ export function ThreadHeader(props: {
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
   readonly onOpenFilesInspector: () => void;
+  readonly onOpenGitInspector?: () => void;
+  readonly onOpenAgentsInspector?: () => void;
 }) {
   const gt = useGT();
   const m = useMessages();
   const goBack = useWorkspaceBackNavigation();
   const { toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
-  const { panes } = useWorkspacePaneState();
+  const { panes, fileInspector } = useWorkspacePaneState();
   const gitMenu = useThreadGitMenuDefinition(props.gitControls);
   const terminalMenu = threadTerminalMenu(props.gitControls, m);
   const environmentId = EnvironmentId.make(String(props.gitControls.environmentId));
@@ -58,6 +60,29 @@ export function ThreadHeader(props: {
       separateBackground: false,
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
     });
+  }
+  // Beside an inspector column, its panes read as a desktop app's tabs: one tap opens or closes each.
+  if (fileInspector.supported) {
+    const inspectorToggles = [
+      {
+        mode: "git",
+        label: gt`Changes`,
+        icon: "plusminus",
+        open: props.onOpenGitInspector,
+      },
+      { mode: "agents", label: gt`Agents`, icon: "person.2", open: props.onOpenAgentsInspector },
+    ] as const;
+    for (const toggle of inspectorToggles) {
+      if (toggle.open === undefined) continue;
+      const visible = props.inspectorMode === toggle.mode && panes.auxiliaryPaneVisible;
+      actions.push({
+        accessibilityLabel: toggle.label,
+        icon: toggle.icon,
+        selected: visible,
+        separateBackground: false,
+        onPress: visible ? toggleAuxiliaryPane : toggle.open,
+      });
+    }
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
     actions.push({

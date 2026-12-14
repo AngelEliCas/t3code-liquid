@@ -8,6 +8,7 @@ import {
 } from "../features/terminal/terminalPreferences";
 
 export const DEFAULT_BASE_FONT_SIZE = MOBILE_TYPOGRAPHY.body.fontSize;
+export const IPAD_DEFAULT_BASE_FONT_SIZE = 14;
 export const MIN_BASE_FONT_SIZE = 11;
 export const MAX_BASE_FONT_SIZE = 22;
 export const BASE_FONT_SIZE_STEP = 1;
@@ -102,9 +103,12 @@ interface StoredAppearancePreferences {
 
 export function resolveAppearancePreferences(
   stored: StoredAppearancePreferences | null | undefined,
+  defaultBaseFontSize: number = DEFAULT_BASE_FONT_SIZE,
 ): AppearancePreferences {
   return {
-    baseFontSize: normalizeBaseFontSize(stored?.baseFontSize ?? stored?.markdownFontSize),
+    baseFontSize: normalizeBaseFontSize(
+      stored?.baseFontSize ?? stored?.markdownFontSize ?? defaultBaseFontSize,
+    ),
     terminalFontSize:
       typeof stored?.terminalFontSize === "number" && Number.isFinite(stored.terminalFontSize)
         ? normalizeTerminalFontSize(stored.terminalFontSize)

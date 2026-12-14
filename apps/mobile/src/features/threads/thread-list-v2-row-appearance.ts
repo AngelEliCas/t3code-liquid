@@ -9,12 +9,12 @@ export const THREAD_LIST_V2_FOLDER_ROW_CONTENT_CLASS_NAME = "pl-[45px] pr-5";
 export const THREAD_LIST_V2_SIDEBAR_FOLDER_ROW_CONTENT_CLASS_NAME = "pl-[38px] pr-3";
 export const THREAD_LIST_V2_ROW_DIVIDERS = true;
 export const THREAD_LIST_V2_SIDEBAR_ROW_STYLE = {
-  borderRadius: 12,
-  paddingHorizontal: 12,
-  paddingVertical: 10,
+  borderRadius: 8,
+  paddingHorizontal: 10,
+  paddingVertical: 7,
 } satisfies ViewStyle;
 export const THREAD_LIST_V2_SIDEBAR_ROW_CONTAINER_STYLE = {
-  borderRadius: 12,
+  borderRadius: 8,
   overflow: "hidden",
 } satisfies ViewStyle;
 
