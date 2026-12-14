@@ -4,6 +4,7 @@ import {
   buildTraitsTriggerDisplay,
   getPromptControlledTraits,
 } from "@t3tools/client-runtime/model-traits";
+import { View } from "react-native";
 import type { ModelOption } from "../lib/modelOptions";
 import { resolveProviderOptionDescriptors } from "../lib/providerOptions";
 import { AppText as Text } from "./ui/AppText";
@@ -20,6 +21,8 @@ export function ComposerModelControl(props: {
   readonly disabled?: boolean;
   readonly size?: "regular" | "large";
   readonly iconOnly?: boolean;
+  /** Shows the reasoning setting in its own pill beside the model, as the Mac composer does. */
+  readonly separateTraits?: boolean;
   readonly onPress: () => void;
 }) {
   const gt = useGT();
@@ -52,13 +55,24 @@ export function ComposerModelControl(props: {
       })
     : null;
   const shortLabel = props.modelOption?.shortName ?? label;
-  return (
+  const traitsPill =
+    props.separateTraits && summary && !props.iconOnly ? (
+      <ComposerInlineControl
+        accessibilityLabel={[gt`Model and reasoning settings`, summary].join(", ")}
+        size={props.size}
+        disabled={props.disabled}
+        label={summary}
+        onPress={props.onPress}
+      />
+    ) : null;
+  const modelSummary = traitsPill ? "" : summary;
+  const modelPill = (
     <ComposerInlineControl
       accessibilityLabel={[
         gt`Model and reasoning settings`,
         label,
         badge?.showBadge ? badge.displayName : null,
-        summary,
+        modelSummary,
       ]
         .filter(Boolean)
         .join(", ")}
@@ -99,9 +113,9 @@ export function ComposerModelControl(props: {
             numberOfLines={1}
           >
             {shortLabel}
-            {summary ? ` · ${summary}` : ""}
+            {modelSummary ? ` · ${modelSummary}` : ""}
           </Text>
-        ) : summary ? (
+        ) : modelSummary ? (
           <Text
             className={
               props.size === "large"
@@ -110,12 +124,19 @@ export function ComposerModelControl(props: {
             }
             numberOfLines={1}
           >
-            {summary}
+            {modelSummary}
           </Text>
         ) : undefined
       }
       maxWidth="100%"
       onPress={props.onPress}
     />
+  );
+  if (!traitsPill) return modelPill;
+  return (
+    <View className="min-w-0 shrink flex-row items-center gap-1.5">
+      <View className="min-w-0 shrink">{modelPill}</View>
+      {traitsPill}
+    </View>
   );
 }

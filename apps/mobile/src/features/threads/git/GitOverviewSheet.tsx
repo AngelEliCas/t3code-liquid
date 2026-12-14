@@ -22,7 +22,9 @@ import { RefreshControl } from "../../../components/ui/RefreshControl";
 import { NativeScrollView } from "../../../native/NativeScrollViewMarker";
 
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View } from "react-native";
 import { AppBar } from "../../../components/ui/AppBar";
+import { Button } from "../../../components/ui/Button";
 import { ListRow } from "../../../components/ui/ListRow";
 import { ListSection } from "../../../components/ui/ListSection";
 import { groupedListInsets } from "../../../components/ui/listMetrics";
@@ -395,6 +397,46 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
     setIsRefreshing(false);
   };
 
+  const openReview = () => {
+    const params = { environmentId, threadId };
+    if (presentation === "sheet") {
+      navigation.dispatch(StackActions.replace("ThreadReview", params));
+    } else {
+      presentRoute(() => navigation.dispatch(CommonActions.navigate("ThreadReview", params)));
+    }
+  };
+  const commitItem = menuItems.find((item) => item.dialogAction === "commit");
+  // An inspector column ends with its two main actions, as a Mac app's inspector does.
+  const inspectorFooter =
+    isInspector && repository === undefined && isRepo ? (
+      <View
+        className="flex-row gap-2 border-t border-border bg-subtle px-3 pt-2"
+        style={{ paddingBottom: Math.max(insets.bottom, 12) }}
+      >
+        <View className="flex-1">
+          <Button
+            label={gt`Review changes`}
+            size="compact"
+            fullWidth
+            disabled={busy}
+            onPress={openReview}
+          />
+        </View>
+        <View className="flex-1">
+          <Button
+            label={gt`Commit…`}
+            tone="primary"
+            size="compact"
+            fullWidth
+            disabled={commitItem === undefined || commitItem.disabled || !canWriteSourceControl}
+            onPress={() => {
+              if (commitItem) void onPressMenuItem(commitItem);
+            }}
+          />
+        </View>
+      </View>
+    ) : null;
+
   const content = (
     <NativeScrollView
       nestedScrollEnabled
@@ -495,16 +537,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
                     : gt`Inspect changes, uncommitted edits, and turn diffs`
                 }
                 disabled={busy || !(isRepo || trackedRepositoryCount > 0)}
-                onPress={() => {
-                  const params = { environmentId, threadId };
-                  if (presentation === "sheet") {
-                    navigation.dispatch(StackActions.replace("ThreadReview", params));
-                  } else {
-                    presentRoute(() =>
-                      navigation.dispatch(CommonActions.navigate("ThreadReview", params)),
-                    );
-                  }
-                }}
+                onPress={openReview}
               />
               <ListRow
                 icon="point.topleft.down.curvedto.point.bottomright.up"
@@ -588,6 +621,7 @@ function GitOverviewSheetContent(props: GitOverviewSheetProps) {
         refresh={refresh}
       />
       <ScreenContent insetHorizontal={isInspector ? true : undefined}>{content}</ScreenContent>
+      {inspectorFooter}
     </SheetPane>
   );
 }

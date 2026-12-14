@@ -13,6 +13,13 @@ export interface InspectorContent {
   readonly active: string;
   /** A failed pane renders again when one of these changes. */
   readonly resetKeys?: ReadonlyArray<unknown>;
+  /** Panes picked by tabs at the top of an inspector column, as in a Mac app's inspector. */
+  readonly tabs?: InspectorTabs;
+}
+
+export interface InspectorTabs {
+  readonly options: ReadonlyArray<{ readonly value: string; readonly label: string }>;
+  readonly onSelect: (key: string) => void;
 }
 
 const PREWARM_DELAY_MS = 350;

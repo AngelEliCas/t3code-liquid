@@ -690,11 +690,21 @@ function ThreadRouteHeader(
   const projectGroupingSettings = useMobileProjectGroupingSettings();
   const { project, statusLabel, statusAccent, environmentLabel, originLabel, ...headerProps } =
     props;
+  const { fileInspector } = useWorkspacePaneState();
   const projectTitle = project
     ? resolveProjectDisplayTitle(project, projects, projectGroupingSettings)
     : null;
+  // Beside an inspector column the bar reads like a desktop window's title: project and branch.
+  const branch =
+    headerProps.gitControls.gitStatus?.refName ?? headerProps.gitControls.currentBranch;
   const subtitle =
-    statusLabel ?? [projectTitle, environmentLabel, originLabel].filter(Boolean).join(" · ");
+    statusLabel ??
+    (fileInspector.supported
+      ? [projectTitle, branch]
+      : [projectTitle, environmentLabel, originLabel]
+    )
+      .filter(Boolean)
+      .join(" · ");
   return (
     <ThreadHeader
       {...headerProps}
@@ -712,6 +722,7 @@ function ThreadRouteContent(
   const gt = useGT();
   const m = useMessages();
   const { layout, showInspector, toggleAuxiliaryPane } = useAdaptiveWorkspaceLayout();
+  const { fileInspector } = useWorkspacePaneState();
   const onReconnectEnvironment = useRetryEnvironment();
   const {
     selectedThread,
@@ -1075,6 +1086,23 @@ function ThreadRouteContent(
             { key: "agents", render: renderAgentsInspector },
             ...(props.renderInspector ? [{ key: "route", render: props.renderInspector }] : []),
           ],
+          // An inspector column switches its panes with tabs at its top, as on the Mac.
+          ...(fileInspector.supported && props.renderInspector === undefined
+            ? {
+                tabs: {
+                  options: [
+                    ...(selectedThreadCwd === null ? [] : [{ value: "files", label: gt`Files` }]),
+                    { value: "git", label: gt`Changes` },
+                    { value: "agents", label: gt`Agents` },
+                  ],
+                  onSelect: (key: string) => {
+                    if (key === "files") handleOpenFilesInspector();
+                    else if (key === "git") handleOpenGitInspector();
+                    else if (key === "agents") handleOpenAgentsInspector();
+                  },
+                },
+              }
+            : {}),
         };
 
   const handleOpenConnectionEditor = () => {

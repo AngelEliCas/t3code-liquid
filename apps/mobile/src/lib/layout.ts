@@ -16,6 +16,8 @@ const SPLIT_SIDEBAR_DEFAULT_MAX_WIDTH = 380;
 const NATIVE_SPLIT_SIDEBAR_WIDTH = 264;
 
 export const CHAT_CONTENT_MAX_WIDTH = 960;
+// iPad's columns read like a Mac app, whose chat keeps a narrower reading column.
+export const PAD_CHAT_CONTENT_MAX_WIDTH = 680;
 // Limit Android reading width for wide foldables and keyboard-open split views.
 export const ANDROID_READING_MAX_WIDTH = 640;
 // min-h-8 uses the 14px rem configured in metro.config.js.
