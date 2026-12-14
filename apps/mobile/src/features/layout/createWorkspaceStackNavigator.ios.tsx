@@ -36,7 +36,7 @@ import { INSPECTOR_MIN_MAIN_WIDTH, nativeSidebarColumnWidth } from "../../lib/la
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { WorkspaceTabsProvider, useWorkspaceTabs } from "./workspace/WorkspaceTabsContext";
 import { WorkspaceNativeTabs } from "./workspace/WorkspaceNativeTabs.ios";
-import { WorkspaceTabDock } from "./workspace/WorkspaceTabDock";
+import { WORKSPACE_SOURCE_TABS_HEIGHT, WorkspaceSourceTabs } from "./workspace/WorkspaceSourceTabs";
 import { NAVIGATION_TAB_ORDER } from "./workspace/navigation-tab-order";
 import { workspaceUsesColumns } from "./workspace/workspace-tabs-state";
 import { useWorkspaceCompose } from "./workspace/useWorkspaceCompose";
@@ -110,7 +110,8 @@ function ColumnScreen(props: {
     key: string,
   ) => void;
   readonly navigation: ViewProps["navigation"];
-  readonly footer?: ReactNode;
+  /** Pinned under the column's bar; see `NativeColumnContent`. */
+  readonly topAccessory?: { readonly height: number; readonly node: ReactNode };
 }) {
   const { descriptor } = props;
   const { layout } = useAdaptiveWorkspaceLayout();
@@ -169,6 +170,7 @@ function ColumnScreen(props: {
             <ColumnContent
               primary={sidebar}
               column={props.primary ? "primary" : undefined}
+              topAccessory={props.topAccessory}
               insetHorizontally={
                 (options as AppNativeStackNavigationOptions).nativeContentInsetHorizontally
               }
@@ -178,7 +180,6 @@ function ColumnScreen(props: {
                 <Fragment key={key}>{descriptor.render()}</Fragment>
               </NativePrimaryColumnContext>
             </ColumnContent>
-            {props.footer}
           </NavigationRouteContext>
         </NavigationContext>
       </PaneContext>
@@ -387,7 +388,12 @@ function WorkspaceColumns(
           <ColumnScreen
             descriptor={primary}
             primary
-            footer={deviceType === "pad" ? <WorkspaceTabDock placement="column" /> : undefined}
+            // iPad's sidebar picks its tab like a Mac source list: in a row under its bar.
+            topAccessory={
+              deviceType === "pad"
+                ? { height: WORKSPACE_SOURCE_TABS_HEIGHT, node: <WorkspaceSourceTabs /> }
+                : undefined
+            }
             selectedThreadKey={selectedThreadKey}
             selectedPullRequestKey={selectedPullRequestKey}
             selectedIssueKey={selectedIssueKey}

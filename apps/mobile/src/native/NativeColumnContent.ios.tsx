@@ -8,6 +8,7 @@ import { NativeColumnLayoutMetricsContext } from "./native-layout-metrics";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 import { NativeLayoutObserver } from "./NativeLayoutObserver";
 import {
+  ColumnTopAccessoryInsetContext,
   NativeWorkspaceTabActivityContext,
   WorkspaceColumnMetricsContext,
 } from "./v5-workspace-context";
@@ -20,6 +21,8 @@ export function NativeColumnContent(props: {
   readonly backgroundColor?: ColorValue;
   /** Shares this column's metrics across workspace tabs; see `WorkspaceColumnMetricsContext`. */
   readonly column?: string;
+  /** A row pinned under the column's bar. Content below reads it as part of the bar's inset. */
+  readonly topAccessory?: { readonly height: number; readonly node: ReactNode };
 }) {
   const tabActivity = use(NativeWorkspaceTabActivityContext);
   const shared = use(WorkspaceColumnMetricsContext);
@@ -30,8 +33,16 @@ export function NativeColumnContent(props: {
     setMeasured(next);
     if (props.column !== undefined) shared?.publish(props.column, next);
   };
-  const metrics =
+  const barMetrics =
     measured ?? (props.column === undefined ? null : (shared?.byColumn.get(props.column) ?? null));
+  const accessoryHeight = props.topAccessory?.height ?? 0;
+  const metrics =
+    barMetrics && accessoryHeight > 0
+      ? {
+          ...barMetrics,
+          safeArea: { ...barMetrics.safeArea, top: barMetrics.safeArea.top + accessoryHeight },
+        }
+      : barMetrics;
   const body = (
     <SafeAreaProvider style={{ flex: 1 }}>
       <SafeAreaView
@@ -43,9 +54,25 @@ export function NativeColumnContent(props: {
           <NativeLayoutObserver onChange={onMetrics} />
           <NativeColumnLayoutMetricsContext value={metrics}>
             <HeaderHeightContext value={metrics?.safeArea.top ?? undefined}>
-              {props.children}
+              <ColumnTopAccessoryInsetContext value={accessoryHeight}>
+                {props.children}
+              </ColumnTopAccessoryInsetContext>
             </HeaderHeightContext>
           </NativeColumnLayoutMetricsContext>
+          {props.topAccessory && barMetrics ? (
+            <View
+              pointerEvents="box-none"
+              style={{
+                position: "absolute",
+                top: barMetrics.safeArea.top,
+                left: 0,
+                right: 0,
+                height: accessoryHeight,
+              }}
+            >
+              {props.topAccessory.node}
+            </View>
+          ) : null}
         </View>
       </SafeAreaView>
     </SafeAreaProvider>
