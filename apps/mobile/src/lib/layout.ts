@@ -12,8 +12,8 @@ const SPLIT_LAYOUT_MIN_HEIGHT = 600;
 
 const SPLIT_SIDEBAR_MIN_WIDTH = 280;
 const SPLIT_SIDEBAR_DEFAULT_MAX_WIDTH = 380;
-// iPad's native columns keep a desktop-width sidebar so the chat and inspector get the room.
-const NATIVE_SPLIT_SIDEBAR_MAX_WIDTH = 300;
+// iPad's native columns keep a Mac source-list sidebar so the chat and inspector get the room.
+const NATIVE_SPLIT_SIDEBAR_WIDTH = 264;
 
 export const CHAT_CONTENT_MAX_WIDTH = 960;
 // Limit Android reading width for wide foldables and keyboard-open split views.
@@ -157,13 +157,13 @@ export function deriveLayout(input: {
       division?.x ??
       (input.nativeWorkspace === true && variant === "medium"
         ? 350
-        : clamp(
-            Math.round(width * 0.32),
-            SPLIT_SIDEBAR_MIN_WIDTH,
-            input.nativeWorkspace === true
-              ? NATIVE_SPLIT_SIDEBAR_MAX_WIDTH
-              : SPLIT_SIDEBAR_DEFAULT_MAX_WIDTH,
-          )),
+        : input.nativeWorkspace === true
+          ? NATIVE_SPLIT_SIDEBAR_WIDTH
+          : clamp(
+              Math.round(width * 0.32),
+              SPLIT_SIDEBAR_MIN_WIDTH,
+              SPLIT_SIDEBAR_DEFAULT_MAX_WIDTH,
+            )),
     ...(division ? { listPaneGap: division.width } : {}),
     shellPadding: 0,
   };

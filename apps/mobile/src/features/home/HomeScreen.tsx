@@ -55,6 +55,7 @@ import { useSavedEnvironmentLabels } from "../../state/use-remote-environment-re
 import { scopedProjectKey, scopedThreadKey } from "../../lib/scopedEntities";
 import { NativePrimaryColumnContext } from "../../native/v5-workspace-context";
 import {
+  useDeviceType,
   useNativeColumnLayoutMetrics,
   useNativeLayoutMetrics,
 } from "../../native/native-layout-metrics";
@@ -254,7 +255,6 @@ function renderHomeScrollView(props: ScrollViewProps) {
 
 export function HomeScreen(props: HomeScreenProps) {
   const gt = useGT();
-  const rowLayout = useThreadRowLayout();
   const m = useMessages();
   const usesNativeWorkspaceColumns = useNativeWorkspaceColumnsSupported();
   const workspace = useWorkspaceTabControls();
@@ -264,6 +264,8 @@ export function HomeScreen(props: HomeScreenProps) {
   const primaryColumn = use(NativePrimaryColumnContext);
   const paneRole = usePaneRole();
   const sidebarSurface = paneRole === "sidebar" && primaryColumn !== null;
+  const deviceType = useDeviceType();
+  const rowLayout = useThreadRowLayout({ macSidebar: sidebarSurface && deviceType === "pad" });
   const contentBackground = sidebarSurface ? "bg-transparent" : "bg-screen";
   const containerClassName = cn(
     "flex-1",

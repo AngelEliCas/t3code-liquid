@@ -67,6 +67,8 @@ export function WorkspaceToolbar(props: {
   const isTabActive = (tab: typeof selectedTab) =>
     tab === "settings" ? tabActive : isListTabActive(tab);
   const foldedSearch = deviceType === "duo-folded";
+  // iPad's sidebar keeps its search field out under the bar, like a Mac source list.
+  const padSidebarSearch = deviceType === "pad" && props.sidebar === true && layout.usesSplitView;
   const primaryColumn = use(NativePrimaryColumnContext);
   // UIKit hosts integrated search outside the sidebar's sliding content.
   // Mount it after native appearance so it cannot precede the pane's reveal.
@@ -158,11 +160,7 @@ export function WorkspaceToolbar(props: {
     />
   );
   const headerComposeButton =
-    compose !== null &&
-    !isDuoDevice(deviceType) &&
-    !(deviceType === "pad" && layout.usesSplitView) &&
-    sidebarTabs !== "picker" &&
-    !floatingTabs ? (
+    compose !== null && !isDuoDevice(deviceType) && sidebarTabs !== "picker" && !floatingTabs ? (
       <Toolbar.Button
         accessibilityLabel={compose.label}
         icon="square.and.pencil"
@@ -207,13 +205,16 @@ export function WorkspaceToolbar(props: {
                   hideNavigationBar: false,
                   hideWhenScrolling: false,
                   obscureBackground: false,
-                  placement: NATIVE_LIQUID_GLASS_SUPPORTED
-                    ? bottomSearch
-                      ? "integrated"
-                      : "integratedButton"
-                    : "stacked",
+                  placement: padSidebarSearch
+                    ? "stacked"
+                    : NATIVE_LIQUID_GLASS_SUPPORTED
+                      ? bottomSearch
+                        ? "integrated"
+                        : "integratedButton"
+                      : "stacked",
                   allowToolbarIntegration:
                     NATIVE_LIQUID_GLASS_SUPPORTED &&
+                    !padSidebarSearch &&
                     deviceType !== "phone" &&
                     sidebarTabs !== "picker",
                   placeholder: searchLabel,

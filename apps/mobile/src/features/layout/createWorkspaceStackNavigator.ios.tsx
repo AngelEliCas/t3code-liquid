@@ -36,7 +36,7 @@ import { INSPECTOR_MIN_MAIN_WIDTH, nativeSidebarColumnWidth } from "../../lib/la
 import { scopedThreadKey } from "../../lib/scopedEntities";
 import { WorkspaceTabsProvider, useWorkspaceTabs } from "./workspace/WorkspaceTabsContext";
 import { WorkspaceNativeTabs } from "./workspace/WorkspaceNativeTabs.ios";
-import { WORKSPACE_SOURCE_TABS_HEIGHT, WorkspaceSourceTabs } from "./workspace/WorkspaceSourceTabs";
+import { WorkspaceSourceTabs, useWorkspaceSourceTabsHeight } from "./workspace/WorkspaceSourceTabs";
 import { NAVIGATION_TAB_ORDER } from "./workspace/navigation-tab-order";
 import { workspaceUsesColumns } from "./workspace/workspace-tabs-state";
 import { useWorkspaceCompose } from "./workspace/useWorkspaceCompose";
@@ -46,6 +46,7 @@ import { workspaceRoutesOf } from "./workspace-overlay-routes";
 import { setNativelyPoppingWorkspaceRoute } from "./workspace/workspace-detail-selection";
 import { useCollapsedSplitColumn } from "./useCollapsedSplitColumn";
 import { useDeviceType, useNativeLayoutMetrics } from "../../native/native-layout-metrics";
+import { AccentSelectionScope } from "../settings/appearance/AppearancePreferencesProvider";
 
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "./AdaptiveWorkspaceLayout";
 import { WorkspacePaneDivider } from "./workspace-pane-divider";
@@ -117,6 +118,7 @@ function ColumnScreen(props: {
   const { layout } = useAdaptiveWorkspaceLayout();
   // A collapsed split shows the primary column as the page itself, not as a sidebar.
   const sidebar = props.primary === true && layout.usesSplitView;
+  const deviceType = useDeviceType();
   // Options a screen set inside this workspace tab slot, over its route's.
   const options = slotScreenOptions(
     use(WorkspaceSlotOptionsContext),
@@ -177,7 +179,9 @@ function ColumnScreen(props: {
             >
               <NativePrimaryColumnContext value={primaryColumn}>
                 {/* The Settings slot swaps pages here; its column keeps its measured insets. */}
-                <Fragment key={key}>{descriptor.render()}</Fragment>
+                <AccentSelectionScope enabled={sidebar && deviceType === "pad"}>
+                  <Fragment key={key}>{descriptor.render()}</Fragment>
+                </AccentSelectionScope>
               </NativePrimaryColumnContext>
             </ColumnContent>
           </NavigationRouteContext>
@@ -217,6 +221,7 @@ function WorkspaceColumns(
   } = useAdaptiveWorkspaceLayout();
   const { panes, sidebarByOrientation } = useWorkspacePaneState();
   const deviceType = useDeviceType();
+  const sourceTabsHeight = useWorkspaceSourceTabsHeight();
   const inspectorWidth = nativeInspectorWidth;
   const resizeStartWidth = useRef(inspectorWidth);
   const settingsDetailIn = (detail: readonly Route[]) =>
@@ -372,7 +377,7 @@ function WorkspaceColumns(
       showInspector={inspector.visible}
       onInspectorHide={hideInspector}
       columnMetrics={{
-        minimumPrimaryColumnWidth: layout.variant === "medium" ? primaryColumnWidth : 280,
+        minimumPrimaryColumnWidth: layout.variant === "medium" ? primaryColumnWidth : 260,
         maximumPrimaryColumnWidth:
           layout.variant === "medium" ? primaryColumnWidth : Math.max(380, primaryColumnWidth),
         preferredPrimaryColumnWidthOrFraction: primaryColumnWidth,
@@ -391,7 +396,7 @@ function WorkspaceColumns(
             // iPad's sidebar picks its tab like a Mac source list: in a row under its bar.
             topAccessory={
               deviceType === "pad"
-                ? { height: WORKSPACE_SOURCE_TABS_HEIGHT, node: <WorkspaceSourceTabs /> }
+                ? { height: sourceTabsHeight, node: <WorkspaceSourceTabs /> }
                 : undefined
             }
             selectedThreadKey={selectedThreadKey}
