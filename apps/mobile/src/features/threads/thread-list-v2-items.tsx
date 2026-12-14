@@ -4,12 +4,10 @@ import { useAtomValue } from "@effect/atom-react";
 import * as Dialog from "../../components/ui/Dialog";
 import type { ThreadRowProviderInstance } from "./thread-provider-instance";
 import {
-  THREAD_LIST_V2_FOLDER_ROW_CONTENT_CLASS_NAME,
   THREAD_LIST_V2_GROUP_INSETS,
   THREAD_LIST_V2_GROUP_RAIL_LIGHT_OPACITY,
   THREAD_LIST_V2_ROW_CONTENT_CLASS_NAME,
   THREAD_LIST_V2_ROW_DIVIDERS,
-  THREAD_LIST_V2_SIDEBAR_FOLDER_ROW_CONTENT_CLASS_NAME,
   THREAD_LIST_V2_SIDEBAR_ROW_STYLE,
   selectedThreadRowColors,
   getThreadListV2NewBranchMenuTitle,
@@ -60,7 +58,6 @@ import type { SwipeableMethods } from "react-native-gesture-handler/ReanimatedSw
 import type { ThreadListProvider } from "../../state/thread-list-environments";
 import { SymbolView, type AppSymbolName } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
-import { GlassSurface } from "../../components/ui/GlassSurface";
 import { Menu } from "../../components/ui/Menu";
 import { EnvironmentMachineSymbol } from "../../components/EnvironmentMachineSymbol";
 import { ProjectFavicon } from "../../components/ProjectFavicon";
@@ -547,9 +544,79 @@ const FOLDER_DOT_CLASS_NAME: Record<ProjectFolderDot, string> = {
   working: "bg-adaptive-sky-600-400",
 };
 
+const FOLDER_CARD_RADIUS = 16;
+
+function folderCardColors(isDark: boolean) {
+  return isDark
+    ? {
+        backgroundColor: "rgba(255, 255, 255, 0.06)",
+        borderColor: "rgba(255, 255, 255, 0.12)",
+        dividerColor: "rgba(255, 255, 255, 0.1)",
+        treeLineColor: "rgba(255, 255, 255, 0.34)",
+      }
+    : {
+        backgroundColor: "rgba(255, 255, 255, 0.68)",
+        borderColor: "rgba(15, 23, 42, 0.1)",
+        dividerColor: "rgba(15, 23, 42, 0.08)",
+        treeLineColor: "rgba(15, 23, 42, 0.28)",
+      };
+}
+
+function FolderTreeBranch(props: {
+  readonly end: boolean;
+  readonly first?: boolean;
+  readonly sidebarPane: boolean;
+  readonly color: string;
+}) {
+  const left = props.sidebarPane ? 17 : 19;
+  const elbowRadius = 8;
+  return (
+    <View
+      pointerEvents="none"
+      importantForAccessibility="no-hide-descendants"
+      accessibilityElementsHidden
+      style={{
+        position: "absolute",
+        left,
+        top: props.first ? 0 : 0,
+        bottom: 0,
+        width: 11,
+      }}
+    >
+      {props.end ? null : (
+        <View
+          style={{
+            position: "absolute",
+            left: 0,
+            top: "50%",
+            marginTop: -elbowRadius,
+            bottom: 0,
+            borderLeftWidth: 1.5,
+            borderColor: props.color,
+          }}
+        />
+      )}
+      <View
+        style={{
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 11,
+          height: "50%",
+          borderLeftWidth: 1.5,
+          borderBottomWidth: 1.5,
+          borderBottomLeftRadius: elbowRadius,
+          borderColor: props.color,
+        }}
+      />
+    </View>
+  );
+}
+
 const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderHeader(props: {
   readonly scope: HomeProjectScope;
   readonly collapsed: boolean;
+  readonly hasBody: boolean;
   readonly hiddenCount: number;
   readonly dot: ProjectFolderDot | null;
   readonly disabled?: boolean;
@@ -559,6 +626,8 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
   readonly onNewThreadInProject?: ((project: EnvironmentProject) => void) | undefined;
 }) {
   const gt = useGT();
+  const isDark = useControlTheme().colorScheme === "dark";
+  const folderColors = folderCardColors(isDark);
   const { scope, targetProject, onNewThreadInProject } = props;
   const project = scope.representative;
   const sidebarPane = props.pane === "sidebar";
@@ -575,12 +644,30 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
             ? gt`${{ project: scope.title }}, working`
             : scope.title;
   return (
-    <GlassSurface
-      glassEffectStyle="regular"
+    <View
       className={cn(
-        "mt-2.5 flex-row items-center rounded-2xl",
-        sidebarPane ? "mx-1 pl-3 pr-1" : "mx-3 pl-4 pr-2",
+        "mt-2.5 flex-row items-center",
+        sidebarPane ? "mx-1 pl-3 pr-1" : "mx-3 pl-3.5 pr-1.5",
       )}
+      style={{
+        backgroundColor: folderColors.backgroundColor,
+        borderColor: folderColors.borderColor,
+        borderTopWidth: 1,
+        borderLeftWidth: 1,
+        borderRightWidth: 1,
+        borderTopLeftRadius: FOLDER_CARD_RADIUS,
+        borderTopRightRadius: FOLDER_CARD_RADIUS,
+        ...(props.hasBody
+          ? {
+              borderBottomWidth: 1,
+              borderBottomColor: folderColors.dividerColor,
+            }
+          : {
+              borderBottomWidth: 1,
+              borderBottomLeftRadius: FOLDER_CARD_RADIUS,
+              borderBottomRightRadius: FOLDER_CARD_RADIUS,
+            }),
+      }}
     >
       <Pressable
         accessibilityLabel={folderLabel}
@@ -645,7 +732,7 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
           style={{ transform: [{ rotate: props.collapsed ? "-90deg" : "0deg" }] }}
         />
       </Pressable>
-    </GlassSurface>
+    </View>
   );
 });
 
@@ -885,6 +972,8 @@ const ThreadListV2ProjectFolderMoreRow = memo(function ThreadListV2ProjectFolder
   readonly onPress: (folderKey: string) => void;
 }) {
   const gt = useGT();
+  const isDark = useControlTheme().colorScheme === "dark";
+  const folderColors = folderCardColors(isDark);
   const sidebarPane = props.pane === "sidebar";
   const count = props.hiddenCount;
   const label =
@@ -892,39 +981,56 @@ const ThreadListV2ProjectFolderMoreRow = memo(function ThreadListV2ProjectFolder
       ? gt`${plural({ count }, { one: part`Show ${{ count }} more`, other: part`Show ${{ count }} more` })}`
       : gt`Show less`;
   return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      onPress={() => props.onPress(props.folderKey)}
-      className={cn(
-        "min-h-9 flex-row items-center gap-2",
-        sidebarPane ? "pl-[38px] pr-3" : "pl-[45px] pr-5",
-      )}
-      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+    <View
+      className={sidebarPane ? "mx-1" : "mx-3"}
+      style={{
+        backgroundColor: folderColors.backgroundColor,
+        borderColor: folderColors.borderColor,
+        borderLeftWidth: 1,
+        borderRightWidth: 1,
+        borderBottomWidth: 1,
+        borderBottomLeftRadius: FOLDER_CARD_RADIUS,
+        borderBottomRightRadius: FOLDER_CARD_RADIUS,
+        paddingHorizontal: 4,
+        paddingBottom: 4,
+      }}
     >
-      <SymbolView
-        name="chevron.down"
-        size={13}
-        tintColorClassName={
-          sidebarPane ? "accent-drawer-foreground-muted" : "accent-foreground-muted"
-        }
-        type="monochrome"
-        style={{ transform: [{ rotate: count === 0 ? "180deg" : "0deg" }] }}
-      />
-      <Text
+      <FolderTreeBranch end sidebarPane={sidebarPane} color={folderColors.treeLineColor} />
+      <Pressable
+        accessibilityLabel={label}
+        accessibilityRole="button"
+        onPress={() => props.onPress(props.folderKey)}
         className={cn(
-          "text-sm",
-          sidebarPane ? "text-drawer-foreground-muted" : "text-foreground-muted",
+          "min-h-9 flex-row items-center gap-2 rounded-xl",
+          sidebarPane ? "pl-[34px] pr-2.5" : "pl-[36px] pr-3",
         )}
+        style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
       >
-        {label}
-      </Text>
-    </Pressable>
+        <SymbolView
+          name="chevron.down"
+          size={13}
+          tintColorClassName={
+            sidebarPane ? "accent-drawer-foreground-muted" : "accent-foreground-muted"
+          }
+          type="monochrome"
+          style={{ transform: [{ rotate: count === 0 ? "180deg" : "0deg" }] }}
+        />
+        <Text
+          className={cn(
+            "text-sm",
+            sidebarPane ? "text-drawer-foreground-muted" : "text-foreground-muted",
+          )}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    </View>
   );
 });
 
 export function renderThreadListV2ProjectFolderRow(input: {
   readonly item: ThreadListV2ProjectFolderListItem | ThreadListV2ProjectFolderMoreListItem;
+  readonly hasBody?: boolean;
   readonly scopeByKey: ReadonlyMap<string, HomeProjectScope>;
   readonly resolveNewThreadProject: (scope: HomeProjectScope) => EnvironmentProject | undefined;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
@@ -949,6 +1055,7 @@ export function renderThreadListV2ProjectFolderRow(input: {
     <ThreadListV2ProjectFolderHeader
       scope={scope}
       collapsed={input.item.collapsed}
+      hasBody={input.hasBody === true}
       hiddenCount={input.item.hiddenCount}
       dot={input.item.dot}
       disabled={input.item.disabled}
@@ -1326,6 +1433,8 @@ export const ThreadListV2PendingRow = memo(function ThreadListV2PendingRow(props
 
 export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   readonly outline?: ThreadGroupRow | undefined;
+  /** The first row directly beneath its project folder header. */
+  readonly isFirstInFolder?: boolean;
   /** The last row under its group's heading: the connector ends here. */
   readonly groupEnd?: boolean;
   /** The group holds the selected thread, which brightens its connector. */
@@ -1449,6 +1558,9 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
     };
   }, [thread, props.providers]);
 
+  const modelLabel = thread.modelSelection.model
+    ? formatModelSlugName(thread.modelSelection.model)
+    : null;
   const providerInstance = props.providerInstance;
   const providerNameLabel = providerInstance
     ? providerInstanceNameLabel({
@@ -1466,13 +1578,16 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   }, [onOpenThreadPullRequests, pr, thread]);
 
   const theme = useUniwindTheme();
+  const isDark = useControlTheme().colorScheme === "dark";
+  const folderColors = folderCardColors(isDark);
   const sidebarPane = props.pane === "sidebar";
   const selected = props.selected === true;
   const grouped = props.outline !== undefined;
   const rowAppearance = getThreadListV2RowAppearance(theme, sidebarPane, selected);
 
-  const swipeContainerStyle =
-    grouped && rowAppearance.swipeContainerStyle
+  const swipeContainerStyle = inFolder
+    ? { borderRadius: 12, overflow: "hidden" as const }
+    : grouped && rowAppearance.swipeContainerStyle
       ? { ...rowAppearance.swipeContainerStyle, marginVertical: 0 }
       : rowAppearance.swipeContainerStyle;
 
@@ -2371,13 +2486,21 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   );
 
   const selectionHint = multiSelected ? gt`Deselects this thread.` : gt`Selects this thread.`;
-  const rowBackgroundClassName = rowAppearance.className;
+  const rowBackgroundClassName = inFolder ? undefined : rowAppearance.className;
   const cardStyle =
     multiSelected && !selected
       ? { ...rowAppearance.cardStyle, backgroundColor: theme["--color-thread-hover"] }
       : rowAppearance.cardStyle;
-  const slimStyle =
-    multiSelected && !selected
+  const slimStyle = inFolder
+    ? {
+        backgroundColor: selected
+          ? theme["--color-thread-selected"]
+          : multiSelected
+            ? theme["--color-thread-hover"]
+            : "transparent",
+        borderRadius: 12,
+      }
+    : multiSelected && !selected
       ? { ...rowAppearance.style, backgroundColor: theme["--color-thread-hover"] }
       : rowAppearance.style;
 
@@ -2481,10 +2604,9 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             "flex-row items-center gap-2",
             inFolder
               ? cn(
-                  "min-h-[38px] py-1.5",
                   sidebarPane
-                    ? THREAD_LIST_V2_SIDEBAR_FOLDER_ROW_CONTENT_CLASS_NAME
-                    : THREAD_LIST_V2_FOLDER_ROW_CONTENT_CLASS_NAME,
+                    ? "min-h-[34px] py-1 pl-[34px] pr-2.5"
+                    : "min-h-[38px] py-1.5 pl-[36px] pr-3",
                 )
               : cn(
                   "min-h-[44px] py-2",
@@ -2510,7 +2632,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           <View className="min-w-0 flex-1">
             <Text
               className={cn(
-                "text-base",
+                inFolder && sidebarPane ? "text-sm" : "text-base",
                 inFolder && !recede && "font-t3-medium",
                 selected
                   ? selectedThreadRowColors.foregroundClassName
@@ -2523,6 +2645,32 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             >
               {thread.title}
             </Text>
+            {inFolder && modelLabel ? (
+              <View className="mt-0.5 flex-row items-center gap-1">
+                {providerInstance ? (
+                  <ProviderInstanceIcon
+                    iconUrl={providerIconUrl}
+                    provider={providerInstance.driverKind}
+                    displayName={providerInstance.displayName}
+                    accentColor={providerInstance.accentColor}
+                    showBadge={providerInstance.showBadge}
+                    surfaceColor={rowAppearance.providerIconSurfaceColor}
+                    size={11}
+                  />
+                ) : null}
+                <Text
+                  className={cn(
+                    "min-w-0 flex-1 text-3xs",
+                    selected
+                      ? selectedThreadRowColors.mutedForegroundClassName
+                      : rowAppearance.tertiaryForegroundClassName,
+                  )}
+                  numberOfLines={1}
+                >
+                  {modelLabel}
+                </Text>
+              </View>
+            ) : null}
             {!inFolder && providerNameLabel ? (
               <Text
                 className={cn(
@@ -2615,10 +2763,43 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       </RowPressable>
     );
 
-  if (props.preview || selectionMode || !canSwipe)
-    return <View style={swipeContainerStyle}>{rowContent(() => {})}</View>;
+  const wrapInFolderCard = (node: ReactNode) =>
+    inFolder ? (
+      <View
+        className={sidebarPane ? "mx-1" : "mx-3"}
+        style={{
+          backgroundColor: folderColors.backgroundColor,
+          borderColor: folderColors.borderColor,
+          borderLeftWidth: 1,
+          borderRightWidth: 1,
+          paddingHorizontal: 4,
+          paddingTop: props.isFirstInFolder ? 4 : 0,
+          ...(props.groupEnd
+            ? {
+                borderBottomWidth: 1,
+                borderBottomLeftRadius: FOLDER_CARD_RADIUS,
+                borderBottomRightRadius: FOLDER_CARD_RADIUS,
+                paddingBottom: 4,
+              }
+            : null),
+        }}
+      >
+        {node}
+        <FolderTreeBranch
+          end={props.groupEnd === true}
+          first={props.isFirstInFolder === true}
+          sidebarPane={sidebarPane}
+          color={folderColors.treeLineColor}
+        />
+      </View>
+    ) : (
+      node
+    );
 
-  return (
+  if (props.preview || selectionMode || !canSwipe)
+    return wrapInFolderCard(<View style={swipeContainerStyle}>{rowContent(() => {})}</View>);
+
+  return wrapInFolderCard(
     <View collapsable={false}>
       {customSnoozeOpen && (
         <CustomSnoozeSheet onClose={() => setCustomSnoozeOpen(false)} onSnooze={handleSnooze} />
@@ -2626,7 +2807,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       <ThreadSwipeable
         dormant={dormant}
         threadKey={`${thread.environmentId}:${thread.id}`}
-        backgroundColor={rowAppearance.swipeBackgroundColor}
+        backgroundColor={inFolder ? "transparent" : rowAppearance.swipeBackgroundColor}
         compactActions={variant !== "card"}
         containerStyle={swipeContainerStyle}
         enableTrackpadSwipe
@@ -2657,7 +2838,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
           </Menu>
         )}
       </ThreadSwipeable>
-    </View>
+    </View>,
   );
 });
 

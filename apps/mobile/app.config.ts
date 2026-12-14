@@ -12,9 +12,7 @@ process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
 
 const APP_VARIANT = resolveAppVariant(repoEnv.APP_VARIANT);
 const isIosPersonalTeamBuild = repoEnv.T3CODE_IOS_PERSONAL_TEAM === "1";
-const runtimeVersionPolicy =
-  process.env.MOBILE_VERSION_POLICY ??
-  (APP_VARIANT === "development" ? "appVersion" : "fingerprint");
+const runtimeVersionPolicy = process.env.MOBILE_VERSION_POLICY ?? "appVersion";
 
 const personalTeamBundleIdentifier = repoEnv.T3CODE_IOS_PERSONAL_TEAM_BUNDLE_ID?.trim();
 const IOS_BUNDLE_IDENTIFIER_PATTERN = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
@@ -219,8 +217,7 @@ const sharingPlugin: NonNullable<ExpoConfig["plugins"]>[number] = [
   "expo-sharing",
   {
     ios: {
-      // Personal Teams cannot sign App Groups or extension targets; keep local builds usable.
-      enabled: !isIosPersonalTeamBuild,
+      enabled: false,
       extensionBundleIdentifier: `${iosBundleIdentifier}.sharing`,
       appGroupId: `group.${iosBundleIdentifier}`,
       activationRule: {
@@ -246,11 +243,14 @@ const config: ExpoConfig = {
   slug: "grace-code",
   platforms: ["ios", "android"],
   scheme: variant.scheme,
-  version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.5.0",
-  runtimeVersion: {
-    // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
-    policy: runtimeVersionPolicy,
-  },
+  version: repoEnv.T3CODE_MOBILE_VERSION ?? "3.0.0",
+  runtimeVersion:
+    runtimeVersionPolicy === "appVersion"
+      ? (repoEnv.T3CODE_MOBILE_VERSION ?? "3.0.0")
+      : {
+          // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
+          policy: runtimeVersionPolicy,
+        },
   orientation: "portrait",
   icon: variant.assets.appIcon,
   userInterfaceStyle: "automatic",
@@ -412,9 +412,7 @@ const config: ExpoConfig = {
     ],
     "expo-secure-store",
     "expo-sqlite",
-    ...(isIosPersonalTeamBuild
-      ? [sharingPlugin]
-      : ["./plugins/withShareExtensionDisplayName.cjs", sharingPlugin]),
+    sharingPlugin,
     [
       "expo-notifications",
       {
@@ -537,6 +535,21 @@ const config: ExpoConfig = {
     eas: {
       ...(configuredEasProjectId ? { projectId: configuredEasProjectId } : {}),
       observe: { endpointUrl: observeEndpointUrl },
+      build: {
+        experimental: {
+          ios: {
+            appExtensions: [
+              {
+                targetName: "ExpoWidgetsTarget",
+                bundleIdentifier: `${iosBundleIdentifier}.widgets`,
+                entitlements: {
+                  "com.apple.security.application-groups": [`group.${iosBundleIdentifier}`],
+                },
+              },
+            ],
+          },
+        },
+      },
     },
   },
   experiments: {

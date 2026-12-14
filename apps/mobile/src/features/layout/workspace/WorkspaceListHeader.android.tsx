@@ -4,8 +4,10 @@ import { useNavigation, useNavigationState } from "@react-navigation/native";
 import { BackHandler, Keyboard, type TextInputInstance } from "react-native";
 
 import { AppBar } from "../../../components/ui/AppBar";
+import { usePaneRole } from "../../../components/ui/Pane";
 import { useWorkspaceConnectionState } from "../../../state/workspace";
 import { useHardwareKeyboardCommand } from "../../keyboard/hardwareKeyboardCommands";
+import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../adaptive-workspace-context";
 import { WorkspaceBrandTitle } from "./WorkspaceBrandTitle";
 import { useWorkspaceTabControls, useWorkspaceTabsSelector } from "./WorkspaceTabsContext";
 import { useThreadSearchHistory } from "../../home/useThreadSearchHistory";
@@ -16,6 +18,9 @@ import {
 
 export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
   const gt = useGT();
+  const paneRole = usePaneRole();
+  const { togglePrimarySidebar } = useAdaptiveWorkspaceLayout();
+  const { panes, sidebarToggleable } = useWorkspacePaneState();
   const navigation = useNavigation();
   const workspace = useWorkspaceTabControls();
   const threadsSelected = useWorkspaceTabsSelector((state) => state.selectedTab === "threads");
@@ -89,6 +94,19 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
         onSubmit: () => searchHistory.remember(search.value),
         onClear: () => searchHistory.remember(search.value),
       }}
+      actions={
+        paneRole === "sidebar" && sidebarToggleable
+          ? [
+              {
+                accessibilityLabel: panes.primarySidebarVisible
+                  ? gt`Hide sidebar`
+                  : gt`Show sidebar`,
+                icon: "sidebar.left",
+                onPress: togglePrimarySidebar,
+              },
+            ]
+          : undefined
+      }
       menus={
         connectionState.hasConnections
           ? [

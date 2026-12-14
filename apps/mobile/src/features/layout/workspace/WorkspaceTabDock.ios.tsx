@@ -63,7 +63,7 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
         position: "absolute",
         left: 0,
         bottom: 0,
-        height: 128,
+        height: 88,
         ...(width === undefined ? { right: 0 } : { width }),
       }}
     >
@@ -93,7 +93,7 @@ export function WorkspaceTabDock(props: { readonly placement: "column" | "window
           left: compact ? 8 : 0,
           maxWidth: layout.variant === "medium" && !sidebarCompose ? 280 : undefined,
           right: compact ? 12 + (onCompose ? 0 : 64) : sidebarCompose && !onCompose ? 74 : 0,
-          height: 128,
+          height: 88,
         }}
       />
     </View>

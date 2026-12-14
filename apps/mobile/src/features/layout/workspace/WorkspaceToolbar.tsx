@@ -52,7 +52,7 @@ export function WorkspaceToolbar(props: {
   const tabActive = use(NativeWorkspaceTabActivityContext)?.active ?? true;
   const focused = useIsFocused();
   const { layout, togglePrimarySidebar } = useAdaptiveWorkspaceLayout();
-  const { panes } = useWorkspacePaneState();
+  const { panes, sidebarToggleable } = useWorkspacePaneState();
   const searchRef = useRef<SearchBarCommands>(null);
   const openPullRequestReference = useOpenPullRequestReference();
   const settingsMenu = useSettingsEnvironmentMenu();
@@ -178,6 +178,15 @@ export function WorkspaceToolbar(props: {
       separateBackground
     />
   ) : null;
+  const sidebarToggleButton =
+    props.sidebar && sidebarToggleable ? (
+      <Toolbar.Button
+        identifier="workspace-sidebar-toggle"
+        accessibilityLabel={panes.primarySidebarVisible ? gt`Hide sidebar` : gt`Show sidebar`}
+        icon="sidebar.left"
+        onPress={togglePrimarySidebar}
+      />
+    ) : null;
   return (
     <>
       <NativeStackScreenOptions
@@ -234,6 +243,7 @@ export function WorkspaceToolbar(props: {
       {/* UIKit lays trailing items out from the edge inward. */}
       {workspace.settingsOpen ? (
         <Toolbar placement="right">
+          {sidebarToggleButton}
           {searchButton}
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {createNativeHeaderMenu(settingsMenu)}
@@ -242,6 +252,7 @@ export function WorkspaceToolbar(props: {
         </Toolbar>
       ) : (
         <Toolbar placement="right">
+          {sidebarToggleButton}
           {searchButton}
           {nativeToolbarCompose && foldedSearch ? <Toolbar.Spacer width={8} /> : null}
           {selectedTab === "threads" && searchHistory.menu

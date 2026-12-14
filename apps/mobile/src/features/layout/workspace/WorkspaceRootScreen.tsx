@@ -153,7 +153,11 @@ function WorkspaceRootContent() {
 
   return (
     <WorkspaceTabsContext value={context}>
-      <View className={sidebarPicker ? "flex-1 bg-drawer" : "flex-1 bg-screen"}>
+      <View
+        className={
+          sidebarNavigation || sidebarPicker ? "flex-1 bg-transparent" : "flex-1 bg-screen"
+        }
+      >
         <NativeStackScreenOptions
           optionsVersion={[
             settingsOpen,

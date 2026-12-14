@@ -235,6 +235,7 @@ export function HomeRouteScreen() {
         catalogState={catalogState}
         environments={environments}
         onAddConnection={() => openSettings(navigation, "SettingsEnvironmentNew")}
+        onOpenUsage={() => selectTab("usage")}
         onArchiveThread={archiveThread}
         onDeleteThread={confirmDeleteThread}
         onSettleThread={settleThread}

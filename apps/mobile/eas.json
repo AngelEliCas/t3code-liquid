@@ -59,7 +59,8 @@
     "testflight": {
       "extends": "production",
       "env": {
-        "T3CODE_MOBILE_VERSION": "3.0.0"
+        "T3CODE_MOBILE_VERSION": "3.0.0",
+        "MOBILE_VERSION_POLICY": "appVersion"
       }
     },
     "production": {
@@ -87,7 +88,11 @@
     },
     "production": {
       "ios": {
-        "appleTeamId": "PCFTD86URW"
+        "appleTeamId": "PCFTD86URW",
+        "ascAppId": "6846818183",
+        "ascApiKeyPath": "/root/asc/AuthKey_4Q48UH4F5X.p8",
+        "ascApiKeyId": "4Q48UH4F5X",
+        "ascApiKeyIssuerId": "d367d69c-b5a2-408e-b31c-a5250bbf0ece"
       },
       "android": {
         "track": "internal"

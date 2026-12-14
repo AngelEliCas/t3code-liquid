@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAndroidControlSizing } from "../../../components/ui/useAndroidControlSizing";
 import { FLOATING_TABS } from "./floating-workspace-tabs";
 import { View } from "react-native";
+import { AmbientGlassBackdrop } from "../../../components/ui/AmbientGlassBackdrop";
+import { GlassSurface } from "../../../components/ui/GlassSurface";
 import { ScreenContent } from "../../../components/ui/ScreenContent";
 import { PullRequestsScreen } from "../../pull-requests/PullRequestsScreen";
 import { ListSearchToolbar } from "./ListSearchToolbar.android";
@@ -46,54 +48,59 @@ export function AndroidWorkspaceSidebar() {
   const context = { ...controls, bottomClearance };
   if (enabled.length === 0) return <WorkspaceNoTabs />;
   return (
-    <AndroidHomeFabLayout sidebar disabled={coveredByPage} onStartNewTask={startNewTask}>
-      <WorkspaceAppBarScope>
-        <WorkspaceTabPanes
-          tabs={NAVIGATION_TAB_ORDER}
-          selected={selectedTab}
-          renderTab={(tab) =>
-            tab === "threads" ? (
-              <WorkspaceThreadSidebar />
-            ) : tab === "usage" || tab === "workflows" ? (
-              <View className="flex-1 bg-screen" />
-            ) : tab === "issues" ? (
-              <WorkspaceTabsContext value={context}>
-                <IssuesScreen
-                  sidebar
-                  selectedIssueKey={selectedIssue}
-                  renderFrame={(filters, list) => (
-                    <View className="flex-1 bg-header">
-                      <ListSearchToolbar
-                        tab="issues"
-                        filters={filters}
-                        onRequestVisibility={revealPrimarySidebar}
-                      />
-                      <ScreenContent insetHorizontal>{list}</ScreenContent>
-                    </View>
-                  )}
-                />
-              </WorkspaceTabsContext>
-            ) : (
-              <WorkspaceTabsContext value={context}>
-                <PullRequestsScreen
-                  sidebar
-                  selectedPullRequestKey={selectedPullRequest}
-                  renderFrame={(filters, list) => (
-                    <View className="flex-1 bg-header">
-                      <ListSearchToolbar
-                        tab="pullRequests"
-                        filters={filters}
-                        onRequestVisibility={revealPrimarySidebar}
-                      />
-                      <ScreenContent insetHorizontal>{list}</ScreenContent>
-                    </View>
-                  )}
-                />
-              </WorkspaceTabsContext>
-            )
-          }
-        />
-      </WorkspaceAppBarScope>
-    </AndroidHomeFabLayout>
+    <View className="flex-1 overflow-hidden bg-header p-2">
+      <AmbientGlassBackdrop />
+      <GlassSurface glassEffectStyle="regular" className="flex-1" style={{ borderRadius: 24 }}>
+        <AndroidHomeFabLayout sidebar disabled={coveredByPage} onStartNewTask={startNewTask}>
+          <WorkspaceAppBarScope>
+            <WorkspaceTabPanes
+              tabs={NAVIGATION_TAB_ORDER}
+              selected={selectedTab}
+              renderTab={(tab) =>
+                tab === "threads" ? (
+                  <WorkspaceThreadSidebar />
+                ) : tab === "usage" || tab === "workflows" ? (
+                  <View className="flex-1 bg-transparent" />
+                ) : tab === "issues" ? (
+                  <WorkspaceTabsContext value={context}>
+                    <IssuesScreen
+                      sidebar
+                      selectedIssueKey={selectedIssue}
+                      renderFrame={(filters, list) => (
+                        <View className="flex-1 bg-transparent">
+                          <ListSearchToolbar
+                            tab="issues"
+                            filters={filters}
+                            onRequestVisibility={revealPrimarySidebar}
+                          />
+                          <ScreenContent insetHorizontal>{list}</ScreenContent>
+                        </View>
+                      )}
+                    />
+                  </WorkspaceTabsContext>
+                ) : (
+                  <WorkspaceTabsContext value={context}>
+                    <PullRequestsScreen
+                      sidebar
+                      selectedPullRequestKey={selectedPullRequest}
+                      renderFrame={(filters, list) => (
+                        <View className="flex-1 bg-transparent">
+                          <ListSearchToolbar
+                            tab="pullRequests"
+                            filters={filters}
+                            onRequestVisibility={revealPrimarySidebar}
+                          />
+                          <ScreenContent insetHorizontal>{list}</ScreenContent>
+                        </View>
+                      )}
+                    />
+                  </WorkspaceTabsContext>
+                )
+              }
+            />
+          </WorkspaceAppBarScope>
+        </AndroidHomeFabLayout>
+      </GlassSurface>
+    </View>
   );
 }

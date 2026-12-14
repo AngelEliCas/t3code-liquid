@@ -11,7 +11,7 @@
     <key>EXUpdatesLaunchWaitMs</key>
     <integer>0</integer>
     <key>EXUpdatesRuntimeVersion</key>
-    <string>file:fingerprint</string>
+    <string>3.0.0</string>
     <key>EXUpdatesURL</key>
     <string>https://u.expo.dev/428741b5-27e3-491f-9107-2e336e40318c</string>
   </dict>

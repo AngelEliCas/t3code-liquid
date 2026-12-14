@@ -4,6 +4,7 @@ import type { SearchBarCommands } from "react-native-screens";
 
 import { NativeStackScreenOptions } from "../../../native/StackHeader";
 import { useHardwareKeyboardCommand } from "../../keyboard/hardwareKeyboardCommands";
+import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../adaptive-workspace-context";
 import { getConnectionAwareBrandHeaderOptions } from "./brand-header-options";
 import { createWorkspaceListHeaderItems } from "./workspace-list-header-items";
 import { useThreadSearchHistory } from "../../home/useThreadSearchHistory";
@@ -23,6 +24,8 @@ function SidebarColumnHeader(
 ) {
   const gt = useGT();
   const m = useMessages();
+  const { togglePrimarySidebar } = useAdaptiveWorkspaceLayout();
+  const { panes, sidebarToggleable } = useWorkspacePaneState();
   const { search, sidebar } = props;
   const searchBarRef = useRef<SearchBarCommands>(null);
   const searchHistory = useThreadSearchHistory(
@@ -66,6 +69,8 @@ function SidebarColumnHeader(
       ],
     },
     onOpenSettings: props.onOpenSettings,
+    onToggleSidebar: sidebarToggleable ? togglePrimarySidebar : undefined,
+    sidebarVisible: panes.primarySidebarVisible,
     resolve: m,
   });
 

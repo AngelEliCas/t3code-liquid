@@ -2,6 +2,8 @@ import { HeaderHeightContext } from "@react-navigation/elements";
 import { use, useState, type ReactNode } from "react";
 import { View, type ColorValue } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { AmbientGlassBackdrop } from "../components/ui/AmbientGlassBackdrop";
+import { GlassSurface } from "../components/ui/GlassSurface";
 import { NativeColumnLayoutMetricsContext } from "./native-layout-metrics";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 import { NativeLayoutObserver } from "./NativeLayoutObserver";
@@ -13,6 +15,7 @@ import {
 export function NativeColumnContent(props: {
   readonly children: ReactNode;
   readonly primary?: boolean;
+  readonly glassCard?: boolean;
   readonly insetHorizontally?: boolean;
   readonly backgroundColor?: ColorValue;
   /** Shares this column's metrics across workspace tabs; see `WorkspaceColumnMetricsContext`. */
@@ -29,29 +32,49 @@ export function NativeColumnContent(props: {
   };
   const metrics =
     measured ?? (props.column === undefined ? null : (shared?.byColumn.get(props.column) ?? null));
+  const body = (
+    <SafeAreaProvider style={{ flex: 1 }}>
+      <SafeAreaView
+        edges={props.insetHorizontally === false ? [] : ["left", "right"]}
+        style={{ flex: 1 }}
+      >
+        {/* Observe the inset body. UIKit can reserve other columns in its safe area. */}
+        <View style={{ flex: 1 }}>
+          <NativeLayoutObserver onChange={onMetrics} />
+          <NativeColumnLayoutMetricsContext value={metrics}>
+            <HeaderHeightContext value={metrics?.safeArea.top ?? undefined}>
+              {props.children}
+            </HeaderHeightContext>
+          </NativeColumnLayoutMetricsContext>
+        </View>
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+  if (props.primary || props.glassCard) {
+    return (
+      <View
+        className="flex-1 overflow-hidden bg-screen p-2"
+        style={
+          props.backgroundColor === undefined
+            ? undefined
+            : { backgroundColor: props.backgroundColor }
+        }
+      >
+        <AmbientGlassBackdrop />
+        <GlassSurface glassEffectStyle="regular" className="flex-1" style={{ borderRadius: 24 }}>
+          {body}
+        </GlassSurface>
+      </View>
+    );
+  }
   return (
     <View
-      className={props.primary ? "flex-1 bg-drawer" : "flex-1 bg-screen"}
+      className="flex-1 bg-screen"
       style={
         props.backgroundColor === undefined ? undefined : { backgroundColor: props.backgroundColor }
       }
     >
-      <SafeAreaProvider style={{ flex: 1 }}>
-        <SafeAreaView
-          edges={props.insetHorizontally === false ? [] : ["left", "right"]}
-          style={{ flex: 1 }}
-        >
-          {/* Observe the inset body. UIKit can reserve other columns in its safe area. */}
-          <View style={{ flex: 1 }}>
-            <NativeLayoutObserver onChange={onMetrics} />
-            <NativeColumnLayoutMetricsContext value={metrics}>
-              <HeaderHeightContext value={metrics?.safeArea.top ?? undefined}>
-                {props.children}
-              </HeaderHeightContext>
-            </NativeColumnLayoutMetricsContext>
-          </View>
-        </SafeAreaView>
-      </SafeAreaProvider>
+      {body}
     </View>
   );
 }

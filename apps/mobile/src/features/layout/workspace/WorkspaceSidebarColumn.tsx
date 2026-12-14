@@ -1,7 +1,9 @@
 import { useMessages } from "gt-react-native";
 import type { ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 
+import { AmbientGlassBackdrop } from "../../../components/ui/AmbientGlassBackdrop";
+import { GlassSurface } from "../../../components/ui/GlassSurface";
 import { StandaloneStack } from "../nested-stacks";
 import { pageRoute } from "../route-options";
 import { getCompactBrandHeaderOptions } from "./brand-header-options";
@@ -19,12 +21,15 @@ export function WorkspaceSidebarColumn(props: {
   return (
     <View
       testID="thread-navigation-sidebar"
-      className="flex-1 border-border bg-drawer"
-      style={{ borderRightWidth: StyleSheet.hairlineWidth, width: props.width }}
+      className="flex-1 overflow-hidden bg-screen p-2"
+      style={{ width: props.width }}
     >
-      <StandaloneStack surface="sidebar" options={options}>
-        {props.children}
-      </StandaloneStack>
+      <AmbientGlassBackdrop />
+      <GlassSurface glassEffectStyle="regular" className="flex-1" style={{ borderRadius: 24 }}>
+        <StandaloneStack surface="sidebar" options={options}>
+          {props.children}
+        </StandaloneStack>
+      </GlassSurface>
     </View>
   );
 }

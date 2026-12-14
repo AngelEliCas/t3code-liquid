@@ -43,10 +43,28 @@ export function createWorkspaceListHeaderItems(input: {
     readonly items: ReadonlyArray<AppBarMenuItem>;
   };
   readonly onOpenSettings?: () => void;
+  readonly onToggleSidebar?: () => void;
+  readonly sidebarVisible?: boolean;
   readonly resolve?: MessageResolver;
 }): NativeStackHeaderItem[] {
   const resolve = input.resolve ?? m;
   return [
+    ...(input.onToggleSidebar
+      ? [
+          withNativeGlassHeaderItem({
+            type: "button",
+            axisBehavior: "horizontalOnly",
+            label: input.sidebarVisible
+              ? resolve(msg("Hide sidebar"))
+              : resolve(msg("Show sidebar")),
+            accessibilityLabel: input.sidebarVisible
+              ? resolve(msg("Hide sidebar"))
+              : resolve(msg("Show sidebar")),
+            icon: sfSymbolIcon("sidebar.left"),
+            onPress: input.onToggleSidebar,
+          }),
+        ]
+      : []),
     withNativeGlassHeaderItem({
       type: "menu",
       axisBehavior: "horizontalOnly",

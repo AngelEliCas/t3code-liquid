@@ -57,7 +57,7 @@ function PaneScreenContent(props: {
     <InspectorCloseContext value={props.onClose}>
       <PaneContext value="inspector">
         <PaneHeader store={store} />
-        <NativeColumnContent>{content}</NativeColumnContent>
+        <NativeColumnContent glassCard>{content}</NativeColumnContent>
       </PaneContext>
     </InspectorCloseContext>
   );

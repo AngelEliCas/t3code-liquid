@@ -27,7 +27,12 @@ import { usageProviderKind, useProviderColors } from "./usageProviders";
 
 function compactWindowLabel(label: string): string {
   const normalized = label.trim().toLowerCase();
-  if (normalized.includes("5-hour") || normalized.includes("5 hour") || normalized === "5h") {
+  if (
+    normalized.includes("5-hour") ||
+    normalized.includes("5 hour") ||
+    normalized === "5h" ||
+    normalized.includes("session")
+  ) {
     return "5h";
   }
   if (
@@ -83,7 +88,7 @@ function PoolWindowRow(props: {
 
   return (
     <View className="flex-row items-center gap-2">
-      <Text className="w-7 text-3xs text-foreground-muted" numberOfLines={1}>
+      <Text className="w-8 text-3xs text-foreground-muted" numberOfLines={1}>
         {compactWindowLabel(props.window.label)}
       </Text>
       <View className="h-1.5 flex-1 flex-row overflow-hidden rounded-full bg-subtle">
@@ -155,9 +160,20 @@ function ProviderPoolRow(props: {
   );
 }
 
+export function useHasSidebarProviderUsage(): boolean {
+  const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
+  const nowMinuteMs = useNowMinuteMs();
+  const pools = collectLimitPools(collectLimitAccounts(presentations), nowMinuteMs);
+  if (pools.length > 0) return true;
+  return collectHttpQuotaSources(presentations).some(
+    (source) => (source.quotaAccounts?.length ?? 0) > 0,
+  );
+}
+
 export function SidebarProviderUsage(props: {
   readonly onOpenUsage?: (() => void) | undefined;
   readonly sidebarPane?: boolean;
+  readonly bottomInset?: number;
 }) {
   const registry = useContext(RegistryContext);
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
@@ -196,8 +212,11 @@ export function SidebarProviderUsage(props: {
   };
 
   return (
-    <View className={cn("pb-2 pt-1", props.sidebarPane ? "px-2" : "px-3")}>
-      <GlassSurface glassEffectStyle="regular" className="rounded-2xl">
+    <View
+      className={cn("pt-1", props.sidebarPane ? "px-2" : "px-3")}
+      style={{ paddingBottom: Math.max(8, props.bottomInset ?? 8) }}
+    >
+      <GlassSurface glassEffectStyle="regular" className="rounded-2xl border border-border">
         <View className="flex-row items-center justify-between px-3 py-2">
           <Pressable
             accessibilityRole="button"
@@ -281,7 +300,7 @@ export function SidebarProviderUsage(props: {
                         key={`${account.id}:${window.id}`}
                         className="flex-row items-center gap-2"
                       >
-                        <Text className="w-7 text-3xs text-foreground-muted" numberOfLines={1}>
+                        <Text className="w-8 text-3xs text-foreground-muted" numberOfLines={1}>
                           {compactWindowLabel(window.label)}
                         </Text>
                         <View className="h-1.5 flex-1 flex-row overflow-hidden rounded-full bg-subtle">

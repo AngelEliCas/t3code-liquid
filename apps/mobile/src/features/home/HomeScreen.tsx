@@ -124,7 +124,7 @@ import {
   useWorkspaceTabControls,
   useWorkspaceTabsSelector,
 } from "../layout/workspace/WorkspaceTabsContext";
-import { SidebarProviderUsage } from "../usage/SidebarProviderUsage";
+import { SidebarProviderUsage, useHasSidebarProviderUsage } from "../usage/SidebarProviderUsage";
 import { ThreadListFilters } from "./ThreadListFilters";
 import { deriveHomeEmptyState } from "./home-empty-state";
 import type { OpenThread } from "./HostPressurePill";
@@ -161,6 +161,7 @@ interface HomeScreenProps {
   readonly onProjectChange: (projectKey: string | null) => void;
   readonly onAddConnection: () => void;
   readonly onOpenSettings: () => void;
+  readonly onOpenUsage?: () => void;
   readonly onStartNewTask: () => void;
   readonly onSelectThread: (thread: EnvironmentThreadShell) => void;
   readonly onArchiveThread: (thread: EnvironmentThreadShell) => void;
@@ -239,8 +240,8 @@ function HomeScrollView(props: ComponentProps<typeof ScrollView>) {
     <ScrollViewMarker style={{ flex: 1 }}>
       <ScrollView
         {...props}
-        // UIKit's scroll-edge material needs the scroll view's own surface color.
-        className={cn(props.className, sidebarSurface ? "bg-drawer" : "bg-screen")}
+        // Sidebar sits inside a Liquid Glass container; screen keeps its own surface color for scroll-edge material.
+        className={cn(props.className, sidebarSurface ? "bg-transparent" : "bg-screen")}
       />
     </ScrollViewMarker>
   );
@@ -261,11 +262,16 @@ export function HomeScreen(props: HomeScreenProps) {
   const [initialScrollOffset] = useState(() => workspace?.getScrollOffset("threads") ?? 0);
   const [scrollAnchor] = useState(createListScrollAnchor);
   const primaryColumn = use(NativePrimaryColumnContext);
-  const sidebarSurface = usePaneRole() === "sidebar" && primaryColumn !== null;
-  const contentBackground = sidebarSurface ? "bg-drawer" : "bg-screen";
+  const paneRole = usePaneRole();
+  const sidebarSurface = paneRole === "sidebar" && primaryColumn !== null;
+  const contentBackground = sidebarSurface ? "bg-transparent" : "bg-screen";
   const containerClassName = cn(
     "flex-1",
-    Platform.OS === "android" ? "bg-header" : contentBackground,
+    Platform.OS === "android"
+      ? paneRole === "sidebar"
+        ? "bg-transparent"
+        : "bg-header"
+      : contentBackground,
   );
   const columnMetrics = useNativeColumnLayoutMetrics();
   const activeNewTask = useActiveNewTask();
@@ -606,6 +612,7 @@ export function HomeScreen(props: HomeScreenProps) {
       (props.projects.some((project) => project.pinnedAt != null && project.archivedAt == null) ||
         v2ScopedProjectGroup !== null ||
         (threadListV2Layout.projectFolders?.length ?? 0) > 0));
+  const hasProviderUsage = useHasSidebarProviderUsage();
   const listPaddingBottom = Math.max(
     noticeClearance,
     Platform.OS === "ios"
@@ -614,6 +621,7 @@ export function HomeScreen(props: HomeScreenProps) {
         ? workspace.bottomClearance
         : Math.max(insets.bottom, 16, (fabTop ?? 0) + 12),
   );
+  const scrollPaddingBottom = hasProviderUsage ? Math.max(noticeClearance, 12) : listPaddingBottom;
   const listMounted = hasAnyThreads && (Platform.OS !== "android" || threadListV2Items.length > 0);
   // Android unmounts the list for an empty search. A remount measures rows afresh, so a pixel
   // offset drifts; anchor on the row that was at the top when returning to the unfiltered list.
@@ -663,7 +671,13 @@ export function HomeScreen(props: HomeScreenProps) {
     return false;
   };
 
-  const renderV2Item = ({ item }: { readonly item: HomeListItem }) => {
+  const renderV2Item = ({
+    item,
+    index,
+  }: {
+    readonly item: HomeListItem;
+    readonly index: number;
+  }) => {
     if (item.type === "v2-shelf-spacer") {
       return <ThreadListV2ShelfSpacer store={shelfAnchor.store} />;
     }
@@ -716,8 +730,14 @@ export function HomeScreen(props: HomeScreenProps) {
       );
     }
     if (item.type === "v2-project-folder" || item.type === "v2-project-folder-more") {
+      const next = homeListItems[index + 1];
+      const hasBody =
+        item.type === "v2-project-folder" &&
+        ((next?.type === "v2-thread" && next.item.variant === "folder") ||
+          next?.type === "v2-project-folder-more");
       return renderThreadListV2ProjectFolderRow({
         item,
+        hasBody,
         scopeByKey: folderScopeByKey,
         resolveNewThreadProject: (scope) =>
           resolveNewThreadProject(
@@ -763,6 +783,8 @@ export function HomeScreen(props: HomeScreenProps) {
         />
       );
     }
+    const prev = homeListItems[index - 1];
+    const isFirstInFolder = item.item.variant === "folder" && prev?.type === "v2-project-folder";
     const thread = item.item.thread;
     const threadKey = scopedThreadKey(thread.environmentId, thread.id);
     const rowPermissions =
@@ -781,6 +803,7 @@ export function HomeScreen(props: HomeScreenProps) {
         thread={thread}
         variant={item.item.variant}
         outline={item.item.outline}
+        isFirstInFolder={isFirstInFolder}
         groupEnd={item.item.groupEnd}
         groupActive={item.item.groupActive}
         canGroupThreads={rowPermissions.canGroupThreads}
@@ -1116,13 +1139,17 @@ export function HomeScreen(props: HomeScreenProps) {
                     (contentSideInsets?.left ?? 0) + (sidebarSurface ? 8 : 0) + androidListGutter,
                   paddingRight:
                     (contentSideInsets?.right ?? 0) + (sidebarSurface ? 8 : 0) + androidListGutter,
-                  paddingBottom: listPaddingBottom,
+                  paddingBottom: scrollPaddingBottom,
                 }}
               />
             </GestureDetector>
           </SwipeableScrollGateProvider>
         </View>
-        <SidebarProviderUsage sidebarPane={sidebarSurface} />
+        <SidebarProviderUsage
+          sidebarPane={sidebarSurface}
+          bottomInset={sidebarSurface ? Math.max(12, listPaddingBottom - 20) : listPaddingBottom}
+          onOpenUsage={props.onOpenUsage}
+        />
       </ScreenContent>
       {bottomNotice}
     </View>
