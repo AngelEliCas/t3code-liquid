@@ -51,7 +51,24 @@ export function ThreadHeader(props: {
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
-  if (props.hasThreadCwd) {
+  // Beside an inspector column one button shows or hides it, as on the Mac; its own tabs pick
+  // Files, Changes or Agents.
+  if (fileInspector.supported) {
+    const visible = panes.auxiliaryPaneVisible;
+    const open =
+      props.inspectorMode === "files" && props.hasThreadCwd
+        ? props.onOpenFilesInspector
+        : props.inspectorMode === "agents" && props.onOpenAgentsInspector
+          ? props.onOpenAgentsInspector
+          : (props.onOpenGitInspector ?? props.onOpenFilesInspector);
+    actions.push({
+      accessibilityLabel: visible ? gt`Hide inspector` : gt`Show inspector`,
+      icon: "sidebar.right",
+      selected: visible,
+      separateBackground: false,
+      onPress: visible ? toggleAuxiliaryPane : open,
+    });
+  } else if (props.hasThreadCwd) {
     actions.push({
       accessibilityLabel: filesVisible ? gt`Close files` : gt`Open files`,
       icon: "folder",
@@ -60,29 +77,6 @@ export function ThreadHeader(props: {
       separateBackground: false,
       onPress: filesVisible ? toggleAuxiliaryPane : props.onOpenFilesInspector,
     });
-  }
-  // Beside an inspector column, its panes read as a desktop app's tabs: one tap opens or closes each.
-  if (fileInspector.supported) {
-    const inspectorToggles = [
-      {
-        mode: "git",
-        label: gt`Changes`,
-        icon: "plusminus",
-        open: props.onOpenGitInspector,
-      },
-      { mode: "agents", label: gt`Agents`, icon: "person.2", open: props.onOpenAgentsInspector },
-    ] as const;
-    for (const toggle of inspectorToggles) {
-      if (toggle.open === undefined) continue;
-      const visible = props.inspectorMode === toggle.mode && panes.auxiliaryPaneVisible;
-      actions.push({
-        accessibilityLabel: toggle.label,
-        icon: toggle.icon,
-        selected: visible,
-        separateBackground: false,
-        onPress: visible ? toggleAuxiliaryPane : toggle.open,
-      });
-    }
   }
   if (props.cwd && serverConfig?.availableEditors.includes("devin")) {
     actions.push({

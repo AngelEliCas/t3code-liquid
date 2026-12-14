@@ -488,7 +488,11 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
   const firstLineHeight = Math.ceil(bodyText.lineHeight);
   const editorPlaceholder = offeredPromptSuggestion ?? props.placeholder;
   const editorPlaceholderHint = offeredPromptSuggestion === null ? undefined : gt`Space to use`;
-  const { usesLargeControls, paddingVertical: surfacePaddingVertical } = useComposerChrome();
+  const {
+    flat: flatComposer,
+    usesLargeControls,
+    paddingVertical: surfacePaddingVertical,
+  } = useComposerChrome();
   const showsCommandMenu =
     !isSubmissionLocked &&
     composerMenu.trigger !== null &&
@@ -772,6 +776,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
         prompt={draftMessage}
         surfaceColor={composerPanel}
         iconOnly={!compactEditor.isExpanded}
+        separateTraits={flatComposer}
         onPress={openSettings}
       />
     </View>

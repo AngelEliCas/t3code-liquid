@@ -1,9 +1,16 @@
+import { HeaderHeightContext } from "@react-navigation/elements";
 import { useGT } from "gt-react-native";
 import { useSyncExternalStore, type ReactNode } from "react";
+import { View } from "react-native";
 import { Split, Stack } from "react-native-screens";
 
 import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderErrorBoundary";
 import { PaneContext } from "../../components/ui/Pane";
+import { SegmentedControl } from "../../components/ui/SegmentedControl";
+import {
+  NativeColumnLayoutMetricsContext,
+  useNativeColumnLayoutMetrics,
+} from "../../native/native-layout-metrics";
 import { GLASS_HEADER_OPTIONS } from "../../native/glass-header-options";
 import { NativeColumnContent } from "../../native/NativeColumnContent.ios";
 import { V5StackHeader } from "../../native/V5StackHeader.ios";
@@ -17,6 +24,7 @@ import {
   useMountedInspectorPanes,
   type InspectorContent,
   type InspectorPane,
+  type InspectorTabs,
 } from "./inspector-panes";
 
 // A pane without an AppBar has no bar; one with it gets the glass the workspace's screens get.
@@ -34,10 +42,44 @@ function PaneHeader(props: { readonly store: InspectorBarStore }) {
   );
 }
 
+/**
+ * The inspector's tabs in the flow under its bar. The pane below starts under them, so its scroll
+ * view's automatic inset and its read header height both start at zero.
+ */
+function InspectorTabsBody(props: {
+  readonly tabs: InspectorTabs;
+  readonly selected: string;
+  readonly children: ReactNode;
+}) {
+  const metrics = useNativeColumnLayoutMetrics();
+  const below = metrics ? { ...metrics, safeArea: { ...metrics.safeArea, top: 0 } } : null;
+  return (
+    <View className="flex-1">
+      <View
+        className="border-b border-border px-3 pb-2"
+        style={{ paddingTop: (metrics?.safeArea.top ?? 0) + 4 }}
+      >
+        <SegmentedControl
+          size="compact"
+          options={props.tabs.options}
+          selected={props.selected}
+          onSelect={props.tabs.onSelect}
+        />
+      </View>
+      <View className="flex-1">
+        <NativeColumnLayoutMetricsContext value={below}>
+          <HeaderHeightContext value={0}>{props.children}</HeaderHeightContext>
+        </NativeColumnLayoutMetricsContext>
+      </View>
+    </View>
+  );
+}
+
 function PaneScreenContent(props: {
   readonly pane: InspectorPane;
   readonly resetKeys: ReadonlyArray<unknown> | undefined;
   readonly onClose: () => void;
+  readonly tabs?: InspectorTabs | undefined;
 }) {
   const gt = useGT();
   const { store, slot } = useInspectorBarSlot();
@@ -57,7 +99,15 @@ function PaneScreenContent(props: {
     <InspectorCloseContext value={props.onClose}>
       <PaneContext value="inspector">
         <PaneHeader store={store} />
-        <NativeColumnContent glassCard>{content}</NativeColumnContent>
+        <NativeColumnContent glassCard>
+          {props.tabs ? (
+            <InspectorTabsBody tabs={props.tabs} selected={props.pane.key}>
+              {content}
+            </InspectorTabsBody>
+          ) : (
+            content
+          )}
+        </NativeColumnContent>
       </PaneContext>
     </InspectorCloseContext>
   );
@@ -90,6 +140,11 @@ export function InspectorColumnScreens(props: {
                 pane={pane}
                 resetKeys={props.content?.resetKeys}
                 onClose={props.onClose}
+                tabs={
+                  props.content?.tabs?.options.some((option) => option.value === pane.key)
+                    ? props.content.tabs
+                    : undefined
+                }
               />
               {active ? props.overlay : null}
             </Stack.Screen>

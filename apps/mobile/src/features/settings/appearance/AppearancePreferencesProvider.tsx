@@ -402,6 +402,33 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
   );
 }
 
+/** Selected thread rows below take the accent color, like the selection in a Mac source list. */
+export function AccentSelectionScope(props: {
+  readonly enabled: boolean;
+  readonly children: ReactNode;
+}) {
+  const context = useAppearancePreferences();
+  // Always render the same providers, so turning it on or off keeps the subtree mounted.
+  const value = useMemo(() => {
+    if (!props.enabled) return context;
+    const variables = context.themeVariables;
+    return {
+      ...context,
+      themeVariables: {
+        ...variables,
+        "--color-thread-selected": variables["--color-primary"],
+        "--color-thread-selected-foreground": variables["--color-primary-foreground"],
+        "--color-thread-selected-foreground-muted": variables["--color-primary-foreground"],
+      },
+    };
+  }, [context, props.enabled]);
+  return (
+    <AppearancePreferencesContext.Provider value={value}>
+      <ScopedVariables variables={value.themeVariables}>{props.children}</ScopedVariables>
+    </AppearancePreferencesContext.Provider>
+  );
+}
+
 export function useAppearancePreferences(): AppearancePreferencesContextValue {
   const context = use(AppearancePreferencesContext);
   if (!context) {

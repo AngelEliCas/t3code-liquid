@@ -1,12 +1,14 @@
 import { HeaderHeightContext } from "@react-navigation/elements";
 import { use, useState, type ReactNode } from "react";
 import { View, type ColorValue } from "react-native";
+import { cn } from "../lib/cn";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AmbientGlassBackdrop } from "../components/ui/AmbientGlassBackdrop";
 import { GlassSurface } from "../components/ui/GlassSurface";
 import { NativeColumnLayoutMetricsContext } from "./native-layout-metrics";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 import { NativeLayoutObserver } from "./NativeLayoutObserver";
+import { useDeviceType } from "./native-layout-metrics";
 import {
   ColumnTopAccessoryInsetContext,
   NativeWorkspaceTabActivityContext,
@@ -24,6 +26,7 @@ export function NativeColumnContent(props: {
   /** A row pinned under the column's bar. Content below reads it as part of the bar's inset. */
   readonly topAccessory?: { readonly height: number; readonly node: ReactNode };
 }) {
+  const deviceType = useDeviceType();
   const tabActivity = use(NativeWorkspaceTabActivityContext);
   const shared = use(WorkspaceColumnMetricsContext);
   const [measured, setMeasured] = useState<NativeLayoutMetrics | null>(null);
@@ -77,6 +80,23 @@ export function NativeColumnContent(props: {
       </SafeAreaView>
     </SafeAreaProvider>
   );
+  const backgroundStyle =
+    props.backgroundColor === undefined ? undefined : { backgroundColor: props.backgroundColor };
+  // iPad's columns read as flat Mac panels: a grey sidebar and a lighter inspector, each behind a
+  // hairline, instead of floating glass cards.
+  if (deviceType === "pad" && (props.primary || props.glassCard)) {
+    return (
+      <View
+        className={cn(
+          "flex-1 border-border",
+          props.primary ? "border-r bg-grouped-card" : "border-l bg-subtle",
+        )}
+        style={backgroundStyle}
+      >
+        {body}
+      </View>
+    );
+  }
   if (props.primary || props.glassCard) {
     return (
       <View

@@ -2654,7 +2654,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             >
               {thread.title}
             </Text>
-            {inFolder && modelLabel ? (
+            {inFolder && modelLabel && !rowLayout.hidden.some((token) => token.id === "agents") ? (
               <View className="mt-0.5 flex-row items-center gap-1">
                 {providerInstance ? (
                   <ProviderInstanceIcon

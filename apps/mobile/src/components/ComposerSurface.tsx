@@ -24,6 +24,7 @@ import {
 import type { ScaledTextRole } from "../features/settings/appearance/useScaledTextRole";
 import { MOBILE_TYPOGRAPHY } from "../lib/typography";
 import { useUniwindTheme } from "../lib/useUniwindTheme";
+import { cn } from "../lib/cn";
 import { GlassSurface } from "./ui/GlassSurface";
 
 const COLLAPSED_EDITOR_DEFAULT_INSET = 6;
@@ -194,6 +195,26 @@ export function ComposerSurface(props: {
     ...(borderCurve ? { borderCurve } : {}),
   }));
   const layoutTransition = shouldAnimate ? COMPOSER_LAYOUT_TRANSITION : undefined;
+  const { flat } = useComposerChrome();
+
+  // Beside iPad's sidebar the composer is a flat card, like a Mac app's text field.
+  if (flat) {
+    return (
+      <Animated.View
+        className="rounded-[14px] border border-border bg-card shadow-[0_2px_10px] shadow-adaptive-black-a10-a25"
+        layout={layoutTransition}
+      >
+        <Animated.View
+          collapsable={false}
+          className={cn("rounded-[14px]", props.tone === "warning" && "bg-warning")}
+          layout={layoutTransition}
+          style={[props.style, { borderRadius: 14 }]}
+        >
+          {props.children}
+        </Animated.View>
+      </Animated.View>
+    );
+  }
 
   // Animate every native frame or glass and content jump to final height inside the clip.
   return (
@@ -244,6 +265,7 @@ export function useComposerChrome() {
   const deviceType = useDeviceType();
   const usesLargeControls = sidebarWorkspaceTabs === "picker" || deviceType === "pad";
   return {
+    flat: deviceType === "pad" && layout.usesSplitView,
     usesLargeControls,
     controlSize: usesLargeControls ? ("large" as const) : ("regular" as const),
     borderRadius: usesLargeControls ? 24 : 22,

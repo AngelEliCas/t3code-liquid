@@ -162,6 +162,7 @@ import { RenderErrorBoundary, RenderFailureView } from "../../components/RenderE
 import {
   ANDROID_READING_MAX_WIDTH,
   CHAT_CONTENT_MAX_WIDTH,
+  PAD_CHAT_CONTENT_MAX_WIDTH,
   type LayoutVariant,
 } from "../../lib/layout";
 import { editPendingThreadMessage } from "../../state/edit-pending-thread-message";
@@ -1358,7 +1359,9 @@ function ThreadDetailBody(
     Platform.OS === "android"
       ? ANDROID_READING_MAX_WIDTH
       : isSplitLayout
-        ? CHAT_CONTENT_MAX_WIDTH
+        ? Platform.OS === "ios" && Platform.isPad
+          ? PAD_CHAT_CONTENT_MAX_WIDTH
+          : CHAT_CONTENT_MAX_WIDTH
         : undefined;
   const providerSubagentProvider = props.serverConfig?.providers.find(
     (provider) => provider.instanceId === props.selectedThread.modelSelection.instanceId,

@@ -1,9 +1,11 @@
 import { useGT, useMessages } from "gt-react-native";
 import { Pressable, View } from "react-native";
 
-import { GlassSurface } from "../../../components/ui/GlassSurface";
+import { AppText as Text } from "../../../components/ui/AppText";
 import { SymbolView, type AppSymbolName } from "../../../components/ui/AppSymbol";
 import { useControlTheme } from "../../../components/ui/useControlTheme";
+import { cn } from "../../../lib/cn";
+import { useVisibleThreadShells } from "../../../state/entities";
 import { selectedNavigationTab, visibleNavigationTabs } from "./navigation-tab-order";
 import {
   NAVIGATION_TAB_ICONS,
@@ -12,18 +14,30 @@ import {
   useNavigationTabOrder,
 } from "./navigation-tabs";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
-import { useWorkspaceCompose } from "./useWorkspaceCompose";
 import { useWorkspaceTabs } from "./WorkspaceTabsContext";
 
-const ROW_HEIGHT = 36;
-const ROW_GAP = 8;
+const ROW_HEIGHT = 28;
+const ROW_GAP = 2;
+const PADDING_TOP = 6;
+const PADDING_BOTTOM = 8;
+// A system fill that reads on the grey sidebar in light and dark mode alike.
+const SELECTED_ROW_COLOR = "rgba(120, 120, 128, 0.16)";
 
-/** The room the source tabs take under the sidebar's bar. */
-export const WORKSPACE_SOURCE_TABS_HEIGHT = ROW_GAP + ROW_HEIGHT + ROW_GAP;
+function useSourceTabs() {
+  const order = useNavigationTabOrder();
+  const hidden = useHiddenNavigationTabs();
+  return [...visibleNavigationTabs(order, hidden), "settings" as const];
+}
+
+/** The room the source list takes under the sidebar's bar. */
+export function useWorkspaceSourceTabsHeight() {
+  const count = useSourceTabs().length;
+  return PADDING_TOP + count * ROW_HEIGHT + (count - 1) * ROW_GAP + PADDING_BOTTOM + 1;
+}
 
 /**
- * The workspace tabs as a Mac sidebar's source picker: one row of icons under the sidebar's bar,
- * with compose at its end, in place of the floating tab bar at the bottom.
+ * The workspace tabs as a Mac sidebar's source list: one labeled row per tab under the sidebar's
+ * bar, in place of the floating tab bar at the bottom.
  */
 export function WorkspaceSourceTabs() {
   const gt = useGT();
@@ -31,71 +45,64 @@ export function WorkspaceSourceTabs() {
   const workspace = useWorkspaceTabs()!;
   const order = useNavigationTabOrder();
   const hidden = useHiddenNavigationTabs();
+  const tabs = useSourceTabs();
   const selectTab = useSelectWorkspaceTab();
-  const compose = useWorkspaceCompose();
+  const threads = useVisibleThreadShells();
   const { colors } = useControlTheme();
-  const tabs = [...visibleNavigationTabs(order, hidden), "settings" as const];
   const selected = selectedNavigationTab(
     order,
     workspace.state.selectedTab,
     workspace.settingsOpen,
     hidden,
   );
+  const chatCount = threads.filter((thread) => thread.archivedAt === null).length;
   return (
-    <View className="flex-row items-center gap-2 px-2" style={{ paddingTop: ROW_GAP }}>
-      <GlassSurface
-        glassEffectStyle="regular"
-        className="flex-1 flex-row items-center justify-around px-1"
-        style={{ height: ROW_HEIGHT, borderRadius: ROW_HEIGHT / 2 }}
-      >
+    <View className="bg-grouped-card px-2" style={{ paddingTop: PADDING_TOP, flex: 1 }}>
+      <View style={{ gap: ROW_GAP, paddingBottom: PADDING_BOTTOM }}>
         {tabs.map((tab) => {
           const active = tab === selected;
-          // Only iOS draws this row; the Android names keep the shared icon type.
+          // Only iOS draws this list; the Android names keep the shared icon type.
           const icon: AppSymbolName =
-            tab === "settings"
-              ? { ios: "gearshape", android: "build" }
-              : tab === "threads" && active
-                ? { ios: "text.bubble.fill", android: "chat" }
-                : NAVIGATION_TAB_ICONS[tab];
+            tab === "settings" ? { ios: "gearshape", android: "build" } : NAVIGATION_TAB_ICONS[tab];
+          const label = tab === "settings" ? gt`Settings` : m(WORKSPACE_TAB_LABELS[tab]);
+          const count = tab === "threads" && chatCount > 0 ? chatCount : null;
           return (
             <Pressable
               key={tab}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              accessibilityLabel={tab === "settings" ? gt`Settings` : m(WORKSPACE_TAB_LABELS[tab])}
-              hitSlop={4}
+              accessibilityLabel={label}
               onPress={() => selectTab(tab)}
-              className="items-center justify-center rounded-full"
+              className="flex-row items-center gap-2 rounded-lg px-2"
               style={{
-                width: 40,
-                height: 28,
-                backgroundColor: active ? colors["--color-subtle-strong"] : undefined,
+                height: ROW_HEIGHT,
+                backgroundColor: active ? SELECTED_ROW_COLOR : undefined,
               }}
             >
-              <SymbolView
-                name={icon}
-                size={17}
-                tintColor={active ? colors["--color-primary"] : colors["--color-icon"]}
-              />
+              <View className="w-5 items-center">
+                <SymbolView
+                  name={icon}
+                  size={15}
+                  tintColor={active ? colors["--color-primary"] : colors["--color-icon"]}
+                />
+              </View>
+              <Text
+                className={cn(
+                  "min-w-0 flex-1 text-sm text-drawer-foreground",
+                  active && "font-t3-semibold",
+                )}
+                numberOfLines={1}
+              >
+                {label}
+              </Text>
+              {count !== null ? (
+                <Text className="text-xs tabular-nums text-drawer-foreground-muted">{count}</Text>
+              ) : null}
             </Pressable>
           );
         })}
-      </GlassSurface>
-      {compose ? (
-        <GlassSurface
-          glassEffectStyle="regular"
-          style={{ width: ROW_HEIGHT, height: ROW_HEIGHT, borderRadius: ROW_HEIGHT / 2 }}
-        >
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={compose.label}
-            onPress={compose.onPress}
-            className="flex-1 items-center justify-center"
-          >
-            <SymbolView name="square.and.pencil" size={17} tintColor={colors["--color-icon"]} />
-          </Pressable>
-        </GlassSurface>
-      ) : null}
+      </View>
+      <View className="mx-2 h-px bg-border" />
     </View>
   );
 }

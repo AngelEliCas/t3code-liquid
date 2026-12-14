@@ -18,6 +18,7 @@ import { ProviderIcon } from "../../components/ProviderIcon";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { AppText as Text } from "../../components/ui/AppText";
 import { GlassSurface } from "../../components/ui/GlassSurface";
+import { useDeviceType } from "../../native/native-layout-metrics";
 import { useNowMinuteMs } from "../../lib/clock";
 import { cn } from "../../lib/cn";
 import { usageLimitsShowUsedAtom } from "../../state/preferences";
@@ -170,6 +171,8 @@ export function useHasSidebarProviderUsage(): boolean {
   );
 }
 
+const MAC_CARD_STYLE = { backgroundColor: "rgba(120, 120, 128, 0.1)" };
+
 export function SidebarProviderUsage(props: {
   readonly onOpenUsage?: (() => void) | undefined;
   readonly sidebarPane?: boolean;
@@ -184,6 +187,8 @@ export function SidebarProviderUsage(props: {
   const [collapsed, setCollapsed] = useState(false);
   const gt = useGT();
   const m = useMessages();
+  // iPad's grey source-list sidebar takes a flat card, as on the Mac.
+  const macCard = useDeviceType() === "pad" && props.sidebarPane === true;
   const now = Math.max(nowMinuteMs, refreshedAt ?? 0);
 
   const pools = collectLimitPools(collectLimitAccounts(presentations), now);
@@ -216,7 +221,11 @@ export function SidebarProviderUsage(props: {
       className={cn("pt-1", props.sidebarPane ? "px-2" : "px-3")}
       style={{ paddingBottom: Math.max(8, props.bottomInset ?? 8) }}
     >
-      <GlassSurface glassEffectStyle="regular" className="rounded-2xl border border-border">
+      <GlassSurface
+        glassEffectStyle={macCard ? "none" : "regular"}
+        className={macCard ? "rounded-[10px]" : "rounded-2xl border border-border"}
+        style={macCard ? MAC_CARD_STYLE : undefined}
+      >
         <View className="flex-row items-center justify-between px-3 py-2">
           <Pressable
             accessibilityRole="button"
