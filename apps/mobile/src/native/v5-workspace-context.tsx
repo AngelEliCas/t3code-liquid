@@ -4,6 +4,8 @@ import type { InspectorContent } from "../features/layout/inspector-panes";
 import type { NativeLayoutMetrics } from "../lib/reserved-regions";
 
 export const NativeWorkspaceModeContext = createContext(false);
+/** The room a column's top accessory adds under its bar, for scroll views UIKit insets itself. */
+export const ColumnTopAccessoryInsetContext = createContext(0);
 /**
  * Each workspace tab slot renders the same routes, so header options a screen sets are kept per
  * slot (by route key) instead of on the shared route: a slot's header then never shows options

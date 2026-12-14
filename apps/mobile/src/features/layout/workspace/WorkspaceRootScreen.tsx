@@ -124,8 +124,14 @@ function WorkspaceRootContent() {
     />
   );
   const tab = state.tabs[settingsOpen ? "settings" : state.selectedTab];
-  const bottomClearance =
-    layout.variant === "medium" && !workspaceUsesColumns(state.selectedTab)
+  // iPad's sidebar column carries its tabs under its bar, so nothing floats at its bottom.
+  const sourceTabsAbove =
+    deviceType === "pad" &&
+    primaryColumn !== null &&
+    workspaceUsesColumns(state.selectedTab, settingsOpen);
+  const bottomClearance = sourceTabsAbove
+    ? Math.max(insets.bottom, keyboardHeight) + 16
+    : layout.variant === "medium" && !workspaceUsesColumns(state.selectedTab)
       ? workspaceDockBottomClearance({ bottomInset: insets.bottom, keyboardHeight })
       : isDuoDevice(deviceType)
         ? // The column's safe area holds the Duo's search toolbar, but not the sidebar's own tab bar.
