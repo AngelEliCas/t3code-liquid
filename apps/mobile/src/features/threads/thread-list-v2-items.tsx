@@ -546,8 +546,9 @@ const FOLDER_DOT_CLASS_NAME: Record<ProjectFolderDot, string> = {
 
 const FOLDER_CARD_RADIUS = 16;
 
-function folderCardColors(isDark: boolean) {
-  return isDark
+// The iPad sidebar lists folders flat, like a desktop source list; only the tree lines stay.
+function folderCardColors(isDark: boolean, sidebarPane = false) {
+  const colors = isDark
     ? {
         backgroundColor: "rgba(255, 255, 255, 0.06)",
         borderColor: "rgba(255, 255, 255, 0.12)",
@@ -560,6 +561,14 @@ function folderCardColors(isDark: boolean) {
         dividerColor: "rgba(15, 23, 42, 0.08)",
         treeLineColor: "rgba(15, 23, 42, 0.28)",
       };
+  return sidebarPane
+    ? {
+        ...colors,
+        backgroundColor: "transparent",
+        borderColor: "transparent",
+        dividerColor: "transparent",
+      }
+    : colors;
 }
 
 function FolderTreeBranch(props: {
@@ -627,10 +636,10 @@ const ThreadListV2ProjectFolderHeader = memo(function ThreadListV2ProjectFolderH
 }) {
   const gt = useGT();
   const isDark = useControlTheme().colorScheme === "dark";
-  const folderColors = folderCardColors(isDark);
   const { scope, targetProject, onNewThreadInProject } = props;
   const project = scope.representative;
   const sidebarPane = props.pane === "sidebar";
+  const folderColors = folderCardColors(isDark, sidebarPane);
   const mutedText = sidebarPane ? "text-drawer-foreground-muted" : "text-foreground-muted";
   const mutedTint = sidebarPane ? "accent-drawer-foreground-muted" : "accent-foreground-muted";
   const folderLabel =
@@ -973,8 +982,8 @@ const ThreadListV2ProjectFolderMoreRow = memo(function ThreadListV2ProjectFolder
 }) {
   const gt = useGT();
   const isDark = useControlTheme().colorScheme === "dark";
-  const folderColors = folderCardColors(isDark);
   const sidebarPane = props.pane === "sidebar";
+  const folderColors = folderCardColors(isDark, sidebarPane);
   const count = props.hiddenCount;
   const label =
     count > 0
@@ -1579,8 +1588,8 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
 
   const theme = useUniwindTheme();
   const isDark = useControlTheme().colorScheme === "dark";
-  const folderColors = folderCardColors(isDark);
   const sidebarPane = props.pane === "sidebar";
+  const folderColors = folderCardColors(isDark, sidebarPane);
   const selected = props.selected === true;
   const grouped = props.outline !== undefined;
   const rowAppearance = getThreadListV2RowAppearance(theme, sidebarPane, selected);

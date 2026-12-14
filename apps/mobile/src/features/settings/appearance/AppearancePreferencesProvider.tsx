@@ -13,6 +13,8 @@ import { Atom, AsyncResult } from "effect/reactivity";
 import { ScopedTheme, ScopedVariables, Uniwind } from "uniwind";
 
 import {
+  DEFAULT_BASE_FONT_SIZE,
+  IPAD_DEFAULT_BASE_FONT_SIZE,
   resolveAppearance,
   resolveAppearancePreferences,
   type ResolvedAppearance,
@@ -141,9 +143,13 @@ export function resolveThemeAppearance(stored: Preferences | null): MobileThemeA
   return Appearance.getColorScheme() === "dark" ? "dark" : "light";
 }
 
+// iPad reads like a desktop app: until the user picks a text size, start smaller than the phone.
+const DEVICE_DEFAULT_BASE_FONT_SIZE =
+  Platform.OS === "ios" && Platform.isPad ? IPAD_DEFAULT_BASE_FONT_SIZE : DEFAULT_BASE_FONT_SIZE;
+
 function runtimeStateFor(stored: Preferences | null): MobileThemeRuntimeState {
   return {
-    baseFontSize: resolveAppearancePreferences(stored).baseFontSize,
+    baseFontSize: resolveAppearancePreferences(stored, DEVICE_DEFAULT_BASE_FONT_SIZE).baseFontSize,
     fontId: resolveMobileFontId(stored?.fontId),
     monoFontId: resolveMobileMonoFontId(stored?.monoFontId),
     themeMode: normalizeMobileThemeMode(stored?.themeMode),
@@ -213,7 +219,7 @@ export function AppearancePreferencesProvider(props: { readonly children: ReactN
     ? preferencesResult.value
     : null;
   const preferences = useMemo(
-    () => resolveAppearancePreferences(storedPreferences),
+    () => resolveAppearancePreferences(storedPreferences, DEVICE_DEFAULT_BASE_FONT_SIZE),
     [storedPreferences],
   );
   const androidNavigationStyle = resolveAndroidNavigationStyle(
